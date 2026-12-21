@@ -345,32 +345,60 @@ cowrie-x run</code></pre>
           <p class="kicker"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg> documentation</p>
           <h2 id="docs-title">Read next</h2>
         </div>
-        <div class="docs-grid">
-          <a class="doc-link" href="https://github.com/kontoldemon/meowowm/blob/main/docs/INSTALLATION.md">
-            <span class="doc-icon" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span>
-            <h3>Installation</h3>
-            <p>Docker Compose, systemd, port 22 to 2222 redirect, GeoIP2.</p>
-          </a>
-          <a class="doc-link" href="https://github.com/kontoldemon/meowowm/blob/main/docs/CONFIGURATION.md">
-            <span class="doc-icon" aria-hidden="true"><svg class="icon"><use href="#i-sliders"/></svg></span>
-            <h3>Configuration</h3>
-            <p>YAML schema, personas, LLM keys, <code>COWRIEX_*</code> overrides.</p>
-          </a>
-          <a class="doc-link" href="https://github.com/kontoldemon/meowowm/blob/main/docs/BENCHMARKS.md">
-            <span class="doc-icon" aria-hidden="true"><svg class="icon"><use href="#i-chart"/></svg></span>
-            <h3>Benchmarks</h3>
-            <p>Throughput, latency, memory and the Docker harness.</p>
-          </a>
+        <div class="docs-layout">
+          <div class="docs-main">
+            <div class="docs-grid">
+              <a class="doc-link" href="https://github.com/kontoldemon/meowowm/blob/main/docs/INSTALLATION.md">
+                <span class="doc-icon" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span>
+                <h3>Installation</h3>
+                <p>Docker Compose, systemd, port 22 to 2222 redirect, GeoIP2.</p>
+              </a>
+              <a class="doc-link" href="https://github.com/kontoldemon/meowowm/blob/main/docs/CONFIGURATION.md">
+                <span class="doc-icon" aria-hidden="true"><svg class="icon"><use href="#i-sliders"/></svg></span>
+                <h3>Configuration</h3>
+                <p>YAML schema, personas, LLM keys, <code>COWRIEX_*</code> overrides.</p>
+              </a>
+              <a class="doc-link" href="https://github.com/kontoldemon/meowowm/blob/main/docs/BENCHMARKS.md">
+                <span class="doc-icon" aria-hidden="true"><svg class="icon"><use href="#i-chart"/></svg></span>
+                <h3>Benchmarks</h3>
+                <p>Throughput, latency, memory and the Docker harness.</p>
+              </a>
+            </div>
+            <p class="docs-extra">
+              <a href="https://github.com/kontoldemon/meowowm">Source on GitHub</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/kontoldemon/meowowm/blob/main/CONTRIBUTING.md">Contributing</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/kontoldemon/meowowm/blob/main/SECURITY.md">Security policy</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/kontoldemon/meowowm/actions/workflows/ci.yml">CI runs</a>
+            </p>
+          </div>
+
+          <div class="faq">
+            <h3 class="faq-title"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> Common questions</h3>
+            <details>
+              <summary>Is Cowrie-X a fork of Cowrie?</summary>
+              <p>No. It is an independent clean-room Python honeypot inspired by Cowrie's interaction model and shares no code or governance with it.</p>
+            </details>
+            <details>
+              <summary>Does it need Redis, ClickHouse or a database?</summary>
+              <p>No. One process writes JSONL events and TTY logs. SIEM packs, webhook and syslog shipping are opt-in.</p>
+            </details>
+            <details>
+              <summary>Can attacker commands run on my host?</summary>
+              <p>Never. Commands hit an in-memory VFS, a deterministic mock, an optional API-key LLM, or an opt-in no-network Docker or gVisor sandbox.</p>
+            </details>
+            <details>
+              <summary>What does the optional LLM do?</summary>
+              <p>Only unfamiliar commands fall back to it, with an 8 s timeout, hourly and per-session budgets, and secret redaction. Leave the key blank and everything stays local.</p>
+            </details>
+            <details>
+              <summary>Which Python versions are tested?</summary>
+              <p>Python 3.11 to 3.13 in CI, with warnings treated as errors and an 80%+ coverage gate.</p>
+            </details>
+          </div>
         </div>
-        <p class="docs-extra">
-          <a href="https://github.com/kontoldemon/meowowm">Source on GitHub</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/kontoldemon/meowowm/blob/main/CONTRIBUTING.md">Contributing</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/kontoldemon/meowowm/blob/main/SECURITY.md">Security policy</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/kontoldemon/meowowm/actions/workflows/ci.yml">CI runs</a>
-        </p>
       </div>
     </section>
   </main>
