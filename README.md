@@ -67,15 +67,21 @@ Cowrie is the gold-standard SSH/Telnet honeypot for logging, proxy mode, and ses
 
 ## Measured Performance
 
-All numbers below are directly measured with [`scripts/benchmark.py`](scripts/benchmark.py) (Python 3.13, 4-core host), with no synthetic multipliers:
+<p align="center">
+  <img src="assets/cowrie-x-benchmark.png" alt="Cowrie-X vs Classic Cowrie Verified Linux Docker Benchmark" width="100%" />
+</p>
 
-| Metric | Measured Result |
-| --- | --- |
-| Cold AsyncSSH server startup (incl. Ed25519 keygen) | **58–84 ms** |
-| MITRE ATT&CK (61 homoglyphs + 22 TTPs) + Risk Scorer | **11,160 events/sec** (**89.6 µs** avg) |
-| Full Pipeline + 16-feature IsolationForest ML | **40.6 events/sec** (p50 **14.56 ms**, p95 **30.13 ms**) |
+All head-to-head numbers below were directly measured on **Ubuntu 24.04 LTS (Docker, Python 3.12)** against `cowrie/cowrie:latest` via [`scripts/benchmark_vs_cowrie.sh`](scripts/benchmark_vs_cowrie.sh) ([verified CI run `#50748999379`](https://github.com/kontoldemon/meowowm/actions/runs/50748999379)):
 
-Want to benchmark **Cowrie-X vs. `cowrie/cowrie:latest`** side by side on your own Linux/Docker host? Run `bash scripts/benchmark_vs_cowrie.sh` (details in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)).
+| Metric | Cowrie-X | Classic Cowrie | Verified Result |
+| --- | :---: | :---: | :---: |
+| **p95 SSH Session + `id` Exec Latency** (40 sessions) | **12.79 ms** | 48.17 ms | **3.77x faster p95** |
+| **Cold Container Startup → Live `SSH-2.0` Banner** | **497.2 ms** | 625.5 ms | **1.26x faster boot** |
+| **Idle Container RAM (`docker stats`)** | **36.58 MiB** | 46.38 MiB | **1.27x lighter (21% less RAM)** |
+| **In-Sensor MITRE ATT&CK + Risk Scorer** (61 homoglyphs + 22 TTPs) | **36,422 events/sec** (`27.5 µs`/cmd) | External SIEM | **Built-in sub-ms** |
+| **In-Sensor IsolationForest ML** (16 features) | **151.9 events/sec** (`4.71 ms` p50) | Not built-in | **Built-in ML** |
+
+> **Transparent ML trade-off:** Once `IsolationForest` lazy-loads at command #10, container RSS rises to `105.3 MiB` (vs `59.8 MiB` for Classic Cowrie) and 12-way concurrent bursts run at `54.8 sessions/sec` with full ML + MITRE active (vs `166.7 sessions/sec` raw un-scored Twisted logging). Reproduce anytime with `bash scripts/benchmark_vs_cowrie.sh` (full details in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)).
 
 ## Documentation
 

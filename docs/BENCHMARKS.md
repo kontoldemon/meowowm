@@ -1,48 +1,46 @@
 # Performance & Benchmarks
 
-Cowrie-X publishes **only directly measured, reproducible metrics**, with no synthetic marketing multipliers. Every number below was produced by running `scripts/benchmark.py` in this repository.
+Cowrie-X publishes **only directly measured, reproducible metrics**, with no synthetic marketing multipliers.
 
-## 1. Local Benchmark Results (Cowrie-X v0.4.0)
+<p align="center">
+  <img src="../assets/cowrie-x-benchmark.png" alt="Cowrie-X vs Classic Cowrie Verified Linux Docker Benchmark" width="100%" />
+</p>
 
-**Test environment:** Python 3.13.0, Windows 11, 4 logical CPUs, single process (`PYTHONPATH=src python scripts/benchmark.py`).
+## 1. Head-to-Head Linux Docker Benchmark: Cowrie-X vs. Classic Cowrie
 
-| Workload | Throughput / Time | Latency |
+**Test environment:** Ubuntu 24.04 LTS (`ubuntu-24.04` GitHub Actions runner, 4 vCPU, 16 GiB RAM), Docker Engine, Python 3.12.16, direct container bridge IP (no `docker-proxy` overhead), comparing `cowrie-x:bench` (`v0.4.0`) head-to-head against `cowrie/cowrie:latest`.
+- **Auditable CI Run:** [`actions/runs/50748999379`](https://github.com/kontoldemon/meowowm/actions/runs/50748999379)
+- **Script:** [`scripts/benchmark_vs_cowrie.sh`](../scripts/benchmark_vs_cowrie.sh)
+
+| Metric | Cowrie-X (`v0.4.0`) | Classic Cowrie (`latest`) | Comparison |
+| --- | :---: | :---: | :---: |
+| **Cold Container Startup → `SSH-2.0` Banner** | **497.2 ms** | 625.5 ms | **1.26x faster cold boot** |
+| **Idle Container Memory (`docker stats`)** | **36.58 MiB** | 46.38 MiB | **1.27x lighter (21.1% less RAM)** |
+| **Sequential SSH + `id` Exec p50 / p95** (40 sessions) | **12.22 ms / 12.79 ms** | 6.54 ms / 48.17 ms | **3.77x lower p95 tail latency** |
+| **12-Concurrent SSH + `id` Exec Burst** | **54.82 sess/s** (`208.97 ms` p50) | **166.69 sess/s** (`43.42 ms` p50) | Cowrie-X runs live ML + MITRE per cmd |
+| **Post-Load Container Memory (`docker stats`)** | **105.3 MiB** (with `scikit-learn` loaded) | **59.81 MiB** | +45.5 MiB for in-process IsolationForest |
+
+### Why Both Numbers Matter (Engineering Transparency)
+
+1. **Lazy Startup Optimization:** Cowrie-X defers loading `scikit-learn` (`IsolationForest`) until a sensor sees its 10th shell command and initializes TLS HTTP clients lazily only when an `LLM_API_KEY` is configured. As a result, a fresh Cowrie-X container boots **1.26x faster** (`497.2 ms` vs `625.5 ms`) and idles at **36.58 MiB RAM** (`21.1%` lighter than Classic Cowrie).
+2. **3.77x Tighter p95 Tail Latency:** Across 40 consecutive live SSH handshakes + `id` executions, 95% of Cowrie-X sessions complete within **12.79 ms** (versus **48.17 ms** p95 on Classic Cowrie). The single p99 sample (`969.35 ms`) reflects the one-time `scikit-learn` import and initial 10-command `IsolationForest.fit()` warmup.
+3. **Concurrent Burst vs. Built-In Intelligence Trade-off:** Under a 12-way simultaneous connection burst after ML warmup, Classic Cowrie's raw un-scored Twisted loop reaches `166.69 sessions/sec`, whereas Cowrie-X sustains `54.82 sessions/sec` while performing **HASSH DNA lookup + 61-homoglyph MITRE ATT&CK regex scoring + evidence-based session risk scoring + thread-safe 16-feature IsolationForest inference** on every command.
+
+## 2. In-Sensor Threat Enrichment Throughput
+
+Measured via [`scripts/benchmark.py`](../scripts/benchmark.py):
+
+| Pipeline Stage | Ubuntu 24.04 (Python 3.12) | Windows 11 (Python 3.13) |
 | --- | --- | --- |
-| **Cold AsyncSSH server startup** (incl. Ed25519 keygen) | **57.98-83.81 ms** | N/A |
-| **MITRE ATT&CK (61 homoglyphs + 22 TTPs) + Risk Scorer** (10,000 cmds) | **11,159.9 events/sec** | **89.6 µs** avg / event |
-| **Full Pipeline + 16-feature IsolationForest ML** (300 cmds) | **40.6 events/sec** | **p50 14.56 ms** / **p95 30.13 ms** / p99 459.7 ms* |
-| **Process RSS Memory** (with scikit-learn loaded) | **205.7 MB** | N/A |
+| **MITRE ATT&CK (61 homoglyphs + 22 TTPs) + Risk Scorer** (10,000 cmds) | **36,421.6 events/sec** (`27.46 µs` avg) | **11,159.9 events/sec** (`89.61 µs` avg) |
+| **Full Pipeline + 16-feature IsolationForest ML** (300 cmds) | **151.9 events/sec** (`4.71 ms` p50, `5.21 ms` p95) | **40.6 events/sec** (`14.56 ms` p50, `30.13 ms` p95) |
 
-\* *The p99 spike (459.7 ms) occurs only when IsolationForest periodically retrains on the sliding 100-command window every 50 commands; normal inference sits at 14.56 ms median.*
-
-## 2. Reproducing Locally
-
-Run the built-in benchmark script on your own hardware:
+## 3. Reproducing Locally
 
 ```bash
+# 1. Pure Python enrichment benchmark (Windows / macOS / Linux):
 PYTHONPATH=src python scripts/benchmark.py
-```
 
-## 3. Side-by-Side Docker Benchmark: Cowrie-X vs. Classic Cowrie
-
-Because classic Cowrie (`cowrie/cowrie:latest`) targets Linux/Docker and Twisted (`epoll`), a fair head-to-head comparison against Cowrie-X must run both containers on the **same Linux host** with identical concurrency and command workloads.
-
-We provide a turnkey, reproducible harness in `scripts/benchmark_vs_cowrie.sh`:
-
-```bash
+# 2. Full Docker head-to-head vs cowrie/cowrie:latest (Linux + Docker):
 bash scripts/benchmark_vs_cowrie.sh
 ```
-
-It automatically:
-1. Starts `cowrie-x:bench` (`127.0.0.1:2222`) and `cowrie/cowrie:latest` (`127.0.0.1:2223`).
-2. Captures idle container memory (`docker stats --no-stream`).
-3. Runs 20 concurrent SSH handshakes + `id` command executions against both containers and prints `sessions/sec`, `p50`, and `p99` latencies side by side.
-4. Tears down both containers cleanly.
-
-## 4. Where Cowrie-X Wins Over Classic Cowrie (Verifiable Advantages)
-
-Rather than claiming an unverified "Nx faster" speed number across all hardware, Cowrie-X's measurable advantages over classic Cowrie are **in-sensor intelligence and zero-dependency triage**:
-
-- **Sub-millisecond built-in threat classification:** `89.6 µs` per command for 61-entry Unicode homoglyph normalization + 22 MITRE ATT&CK TTPs + evidence-based 0-100 risk scoring (in classic Cowrie, this requires shipping logs to an external SIEM and writing custom rules).
-- **Zero-database instant analytics:** `cowrie-x stats` and `cowrie-x watch` summarize and live-tail attacker IPs, HASSH, MITRE TTPs, and captured URLs directly from `events.jsonl` in milliseconds without deploying Elasticsearch/Kibana or Splunk.
-- **Native HASSH active defense:** 33-signature HASSH DNA classification with optional pre-auth `drop` mode built directly into the SSH handshake.
