@@ -11,8 +11,8 @@ Thank you for your interest in contributing to **Cowrie-X**!
 ## Local Setup
 
 ```bash
-git clone https://github.com/<your-username>/cowrie-x.git
-cd cowrie-x
+git clone https://github.com/kontoldemon/meowowm.git
+cd meowowm
 pip install -e ".[dev]"
 pytest -v
 ruff check src tests

@@ -68,8 +68,8 @@ Cowrie is the gold-standard SSH/Telnet honeypot for logging, proxy mode, and ses
 ### 1. Local Python (3.11+)
 
 ```bash
-git clone https://github.com/<your-username>/cowrie-x.git
-cd cowrie-x
+git clone https://github.com/kontoldemon/meowowm.git
+cd meowowm
 pip install -e .
 cowrie-x run
 ```
@@ -165,7 +165,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidel
 
 ## Disclaimer
 
-- **Independent Project:** Cowrie-X is an independent, clean-room Python honeypot inspired by the interaction concepts of Cowrie. It is not affiliated with, endorsed by, or derived from the upstream Cowrie project; all trademarks belong to their respective owners.
+- **Independent Project:** Cowrie-X is an independent, clean-room Python honeypot whose interaction model and documentation structure take inspiration from Cowrie. It is not affiliated with, endorsed by, or derived from the upstream Cowrie codebase; all trademarks belong to their respective owners.
 - **Defensive Use Only:** Cowrie-X is built strictly for authorized defensive security monitoring, threat intelligence research, and isolated lab/DMZ deployments. Deploy only on infrastructure you own or have explicit permission to monitor.
 
 ## License
