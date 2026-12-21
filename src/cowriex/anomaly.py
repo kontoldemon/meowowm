@@ -65,15 +65,20 @@ class CommandAnomalyDetector:
         self._total_commands = 0
 
         # Restore counters/feature names from the last run. The IsolationForest
-        # itself is retrained from the recent window.
+        # itself is retrained lazily from the recent window once >= 10 commands arrive.
+        self._sklearn_checked = False
         if self._state_path is not None:
             self.load()
 
-        # Try to initialize ML model
+    def _ensure_model(self) -> None:
+        if self._sklearn_checked:
+            return
+        self._sklearn_checked = True
         try:
             from sklearn.ensemble import IsolationForest
+
             self._model = IsolationForest(
-                contamination=contamination,
+                contamination=self.contamination,
                 random_state=42,
                 n_estimators=100,
             )
@@ -87,8 +92,9 @@ class CommandAnomalyDetector:
         self._recent_commands.append(command)
         if self._state_path is not None and self._total_commands % 10 == 0:
             self.save()
-        if self._model is not None and len(self._recent_commands) >= 10:
-            if not self._model_ready or self._total_commands % 50 == 0:
+        if len(self._recent_commands) >= 10:
+            self._ensure_model()
+            if self._model is not None and (not self._model_ready or self._total_commands % 50 == 0):
                 self.train()
 
         features = extract_features(command)
@@ -123,6 +129,8 @@ class CommandAnomalyDetector:
 
     def train(self) -> None:
         """Train the ML model on collected command data."""
+        if self._model is None and not self._sklearn_checked:
+            self._ensure_model()
         if self._model is None:
             return
 

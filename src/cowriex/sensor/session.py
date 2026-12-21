@@ -175,7 +175,7 @@ class CowrieXSession(asyncssh.SSHServerSession):
         anomaly_info: dict[str, object] = {}
         if self.server.anomaly_detector is not None:
             try:
-                anomaly_info = self.server.anomaly_detector.score(cmd) or {}
+                anomaly_info = (await asyncio.to_thread(self.server.anomaly_detector.score, cmd)) or {}
             except Exception:
                 anomaly_info = {}
 

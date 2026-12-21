@@ -96,7 +96,7 @@ class VFSAgent:
     def __init__(self, settings: LLMSettings, context: VFSContext) -> None:
         self.settings = settings
         self.context = context
-        self._client = httpx.AsyncClient(timeout=settings.timeout_seconds)
+        self._http_client: httpx.AsyncClient | None = None
         self._cache: OrderedDict[str, tuple[float, str]] = OrderedDict()
         self._llm_gate = asyncio.Semaphore(4)
         self._cache_ttl_seconds = 60.0
@@ -105,8 +105,20 @@ class VFSAgent:
         self._session_llm_calls = 0
         self._budget_logged = False
 
+    @property
+    def _client(self) -> httpx.AsyncClient:
+        if self._http_client is None:
+            self._http_client = httpx.AsyncClient(timeout=self.settings.timeout_seconds)
+        return self._http_client
+
+    @_client.setter
+    def _client(self, value: httpx.AsyncClient | None) -> None:
+        self._http_client = value
+
     async def close(self) -> None:
-        await self._client.aclose()
+        if self._http_client is not None:
+            await self._http_client.aclose()
+            self._http_client = None
 
     def _is_complex_or_binary(self, command: str) -> bool:
         """Heuristic to decide if a command should be routed to the sandbox."""
