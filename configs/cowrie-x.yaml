@@ -1,0 +1,49 @@
+# Cowrie-X Standalone SSH Honeypot Configuration
+honeypot:
+  listen_host: "0.0.0.0"
+  ssh_port: 2222
+  host_key_path: "var/lib/cowrie-x/ssh_host_ed25519_key"
+  ssh_banner: "OpenSSH_9.6p1 Ubuntu-3ubuntu13.5"
+  hostname: "prod-node-01"
+  os_version: "Ubuntu 24.04.1 LTS"
+  auth_accept_after: 2
+  banner_delay: 0.08
+  max_connections: 200
+  max_per_ip_per_minute: 30
+  enable_tty_log: true
+  tty_log_dir: "var/log/cowrie-x/tty"
+  enable_download_capture: true
+  download_dir: "var/lib/cowrie-x/downloads"
+
+deception:
+  level: "full"
+  seed_canary_keys: true
+  hassh_action: "monitor"
+  hassh_threshold: 80
+
+fingerprinting:
+  enable_hassh: true
+  geoip_db_path: ""
+
+llm:
+  provider: "openai"
+  model: "openai/gpt-4o-mini"
+  endpoint: ""
+  api_key: ""
+  timeout_seconds: 8.0
+  global_hourly_limit: 60
+
+anomaly:
+  enabled: true
+  state_path: "var/lib/cowrie-x/anomaly_model.json"
+  window_size: 100
+
+output:
+  format: "cowriex"       # "cowriex" or "cowrie" (SIEM-compatible event IDs)
+  jsonl_enabled: true
+  jsonl_path: "var/log/cowrie-x/events.jsonl"
+  console_enabled: true
+  webhook_url: ""
+  webhook_min_risk: 70
+  syslog_host: ""
+  syslog_port: 514

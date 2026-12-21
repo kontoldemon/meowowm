@@ -1,0 +1,21 @@
+# Cowrie-X Profile: Ubuntu Cloud Server (default enterprise target)
+honeypot:
+  listen_host: "0.0.0.0"
+  ssh_port: 2222
+  ssh_banner: "OpenSSH_9.6p1 Ubuntu-3ubuntu13.5"
+  hostname: "prod-web-01"
+  os_version: "Ubuntu 24.04.1 LTS"
+  auth_accept_after: 2
+  banner_delay: 0.08
+
+deception:
+  level: "full"
+  seed_canary_keys: true
+  hassh_action: "monitor"
+  hassh_threshold: 80
+
+output:
+  format: "cowriex"
+  jsonl_enabled: true
+  jsonl_path: "var/log/cowrie-x/events.jsonl"
+  console_enabled: true

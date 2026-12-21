@@ -1,0 +1,20 @@
+# Cowrie-X Profile: Embedded IoT / Edge Router (Dropbear banner)
+honeypot:
+  listen_host: "0.0.0.0"
+  ssh_port: 2222
+  ssh_banner: "dropbear_2022.83"
+  hostname: "gw-edge-01"
+  os_version: "OpenWrt 23.05.3"
+  auth_accept_after: 1
+  banner_delay: 0.12
+
+deception:
+  level: "restricted"
+  seed_canary_keys: false
+  hassh_action: "monitor"
+
+output:
+  format: "cowrie"
+  jsonl_enabled: true
+  jsonl_path: "var/log/cowrie-x/events.jsonl"
+  console_enabled: true

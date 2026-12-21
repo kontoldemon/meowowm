@@ -1,0 +1,15 @@
+services:
+  cowrie-x:
+    build: .
+    container_name: cowrie-x
+    restart: unless-stopped
+    ports:
+      - "2222:2222"
+    volumes:
+      - ./configs/cowrie-x.yaml:/app/configs/cowrie-x.yaml:ro
+      - ./var:/app/var
+    environment:
+      - COWRIEX_AUTH_ACCEPT_AFTER=2
+      # Optional: enable LLM fallback for complex shell commands
+      # - LLM_API_KEY=your-api-key
+      # - LLM_MODEL=openai/gpt-4o-mini

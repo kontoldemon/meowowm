@@ -1,0 +1,20 @@
+# Cowrie-X Profile: Lightweight Alpine Linux Container
+honeypot:
+  listen_host: "0.0.0.0"
+  ssh_port: 2222
+  ssh_banner: "OpenSSH_9.3"
+  hostname: "k8s-worker-04"
+  os_version: "Alpine Linux v3.18"
+  auth_accept_after: 1
+  banner_delay: 0.05
+
+deception:
+  level: "full"
+  seed_canary_keys: true
+  hassh_action: "monitor"
+
+output:
+  format: "cowriex"
+  jsonl_enabled: true
+  jsonl_path: "var/log/cowrie-x/events.jsonl"
+  console_enabled: true
