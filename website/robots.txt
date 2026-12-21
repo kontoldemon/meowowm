@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kontoldemon.github.io/meowowm/sitemap.xml

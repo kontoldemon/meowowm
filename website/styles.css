@@ -559,8 +559,8 @@ body.modal-open {
   display: inline-flex;
 }
 
-.badge-row a,
-.badge-row span {
+.badge-row li > a,
+.badge-row li > span {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -582,6 +582,36 @@ body.modal-open {
 .badge-row .icon {
   width: 14px;
   height: 14px;
+}
+
+.badge-row a.is-fail {
+  background: var(--crimson);
+  color: var(--paper-3);
+}
+
+.hero-code {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 1.05rem;
+  padding: 0.1rem 0.15rem 0.1rem 0.7rem;
+}
+
+.code.hero-code pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.35rem 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
+}
+
+.hero-code .copy-btn {
+  min-height: 36px;
+  min-width: 36px;
 }
 
 /* Pipeline */
@@ -828,6 +858,7 @@ body.modal-open {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 .copy-btn {
@@ -857,7 +888,9 @@ body.modal-open {
 .code pre {
   margin: 0;
   padding: 0.9rem 1rem 1rem;
-  overflow-x: auto;
+  overflow-x: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 0.86rem;
   line-height: 1.65;
   color: var(--ink);
@@ -867,16 +900,16 @@ body.modal-open {
   background: transparent;
   padding: 0;
   font-size: inherit;
-  white-space: pre;
+  white-space: inherit;
+  overflow-wrap: inherit;
 }
 
 /* Comparison */
 
 .table-scroll {
-  overflow-x: auto;
+  overflow-x: visible;
   border: var(--border);
   background: var(--paper-3);
-  -webkit-overflow-scrolling: touch;
 }
 
 .compare-table {
@@ -930,17 +963,84 @@ body.modal-open {
   border-bottom: 0;
 }
 
-.table-hint {
-  display: none;
-  margin: 0.6rem 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--ink-2);
-}
+@media (max-width: 880px) {
+  .table-scroll {
+    border: 0;
+    background: transparent;
+  }
 
-@media (max-width: 760px) {
-  .table-hint {
+  .compare-table {
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .compare-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .compare-table,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
     display: block;
+    width: auto;
+  }
+
+  .compare-table tr {
+    margin-bottom: 0.65rem;
+    border: var(--border);
+    background: var(--paper-3);
+  }
+
+  .compare-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .compare-table tbody th {
+    width: auto;
+    padding: 0.5rem 0.75rem;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+  }
+
+  .compare-table tbody td,
+  .compare-table tbody td.col-ours {
+    display: grid;
+    grid-template-columns: 6.8rem minmax(0, 1fr);
+    gap: 0.6rem;
+    width: auto;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 0;
+    background: transparent;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .compare-table tbody td > .cell-value {
+    min-width: 0;
+  }
+
+  .compare-table tbody td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--ink-2);
+    padding-top: 0.12rem;
+  }
+
+  .compare-table tbody td + td {
+    border-top: 1px solid var(--rule-soft);
   }
 }
 
@@ -1271,12 +1371,21 @@ body.modal-open {
   color: var(--crimson);
 }
 
-.faq details {
-  border-top: 1px solid var(--rule);
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.75rem;
+  align-items: start;
 }
 
-.faq details:last-child {
-  border-bottom: 1px solid var(--rule);
+@media (max-width: 760px) {
+  .faq-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.faq details {
+  border-top: 1px solid var(--rule);
 }
 
 .faq summary {
@@ -1482,6 +1591,50 @@ body.modal-open {
 .footer-legal p {
   margin: 0;
   max-width: 60rem;
+}
+
+
+@media (max-width: 700px) {
+  .hero-code {
+    display: none;
+  }
+
+  .code pre {
+    padding: 0.65rem 0.75rem 0.7rem;
+    font-size: 0.74rem;
+    line-height: 1.55;
+  }
+
+  .code-head {
+    padding: 0.05rem 0.3rem 0.05rem 0.65rem;
+  }
+
+  .code-label {
+    font-size: 0.7rem;
+  }
+
+  .copy-btn {
+    min-height: 36px;
+    min-width: 36px;
+  }
+
+  .copy-btn .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .bench-links span[aria-hidden="true"],
+  .docs-extra span[aria-hidden="true"] {
+    display: none;
+  }
+
+  .section-head {
+    margin-bottom: 1.1rem;
+  }
+
+  .section h2 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+  }
 }
 
 @media (max-width: 620px) {
@@ -1712,19 +1865,31 @@ body.modal-open {
     padding-top: 0.55rem;
   }
 
+  .faq-list {
+    column-gap: 1.4rem;
+  }
+
   .faq-title {
     font-size: 1rem;
     margin-bottom: 0.25rem;
   }
 
   .faq summary {
-    min-height: 34px;
-    font-size: 0.86rem;
+    min-height: 30px;
+    font-size: 0.84rem;
   }
 
   .faq details p {
-    font-size: 0.8rem;
-    margin-bottom: 0.45rem;
+    font-size: 0.78rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .hero-code {
+    margin-bottom: 0.85rem;
+  }
+
+  .hero-code pre {
+    font-size: 0.72rem;
   }
 
   .flow {

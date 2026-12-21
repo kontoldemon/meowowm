@@ -45,6 +45,33 @@
     });
   }
 
+  const ciBadge = document.querySelector("[data-ci-badge]");
+  if (ciBadge) {
+    const ciLabel = ciBadge.querySelector("span");
+    fetch(
+      "https://api.github.com/repos/kontoldemon/meowowm/actions/workflows/ci.yml/runs?branch=main&per_page=1",
+      { headers: { Accept: "application/vnd.github+json" } }
+    )
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const run = data && data.workflow_runs && data.workflow_runs[0];
+        if (!run || !ciLabel) {
+          return;
+        }
+        if (run.status !== "completed") {
+          ciLabel.textContent = "CI running";
+        } else if (run.conclusion === "success") {
+          ciLabel.textContent = "CI passing";
+          ciBadge.classList.remove("is-fail");
+        } else {
+          ciLabel.textContent = "CI failing";
+          ciBadge.classList.add("is-fail");
+        }
+        ciBadge.title = "Latest CI run on main: " + (run.conclusion || run.status);
+      })
+      .catch(() => {});
+  }
+
   const lightbox = document.getElementById("gif-dialog");
   const lightboxTrigger = document.querySelector("[data-lightbox]");
 

@@ -11,6 +11,24 @@
   <meta property="og:description" content="They think they found a server. You get the transcript, the fingerprint, the payload hash and the risk score.">
   <meta property="og:image" content="https://raw.githubusercontent.com/kontoldemon/meowowm/main/assets/cowrie-x-banner.png">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kontoldemon.github.io/meowowm/">
+  <meta property="og:url" content="https://kontoldemon.github.io/meowowm/">
+  <meta property="og:site_name" content="Cowrie-X">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Cowrie-X",
+    "description": "Standalone AsyncSSH honeypot with HASSH fingerprinting, MITRE ATT&CK mapping, IsolationForest anomaly detection, evidence-based risk scoring and opt-in Telnet/HTTP/DNS traps.",
+    "url": "https://kontoldemon.github.io/meowowm/",
+    "codeRepository": "https://github.com/kontoldemon/meowowm",
+    "license": "https://github.com/kontoldemon/meowowm/blob/main/LICENSE",
+    "programmingLanguage": "Python",
+    "runtimePlatform": "Python 3.11+",
+    "version": "0.4.0",
+    "author": { "@type": "Organization", "name": "Cowrie-X contributors" }
+  }
+  </script>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +38,7 @@
 <body>
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></symbol>
-    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M8 12a4 4 0 0 1 8 0v2"/><path d="M11 12a1.5 1.5 0 0 1 3 0v4"/><path d="M8 15v2a4 4 0 0 0 1.5 3"/><path d="M17 14v3a6 6 0 0 1-1 3"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M6 12a6 6 0 0 1 12 0"/><path d="M8.5 12.5a3.5 3.5 0 0 1 7 0v2"/><path d="M12 13v3"/><path d="M8.5 15.5v1.5a4 4 0 0 0 1.2 2.8"/><path d="M15.5 15.5v1.5a4 4 0 0 1-1.2 2.8"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 13 4-4"/><circle cx="12" cy="17" r="1.4"/></symbol>
     <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
     <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="20" r="2"/><path d="m6.5 6.5 3.5 3.5"/><path d="m17.5 6.5-3.5 3.5"/><path d="M12 14.5V18"/></symbol>
@@ -74,11 +92,16 @@
           <h1><span class="h1-line">They think they found a server.</span><span class="h1-line ink-red">You get the transcript.</span></h1>
           <p class="lede">A standalone SSH honeypot that fingerprints clients before login, maps commands to MITRE ATT&amp;CK and scores every session from 0 to 100 as plain JSONL.</p>
           <ul class="badge-row" aria-label="Project facts">
-            <li><a href="https://github.com/kontoldemon/meowowm/actions/workflows/ci.yml"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> CI passing</a></li>
+            <li><a href="https://github.com/kontoldemon/meowowm/actions/workflows/ci.yml" data-ci-badge title="Latest CI run on main"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> <span>CI passing</span></a></li>
             <li><span><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> coverage 80%+</span></li>
             <li><a href="https://github.com/kontoldemon/meowowm/blob/main/LICENSE"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> MIT license</a></li>
             <li><span><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Python 3.11+</span></li>
           </ul>
+          <div class="code hero-code">
+            <pre><code>git clone https://github.com/kontoldemon/meowowm.git
+cd meowowm &amp;&amp; pip install -e . &amp;&amp; cowrie-x run</code></pre>
+            <button class="copy-btn" type="button" data-copy aria-label="Copy install command" title="Copy install command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="sr-only">Copy install command</span></button>
+          </div>
           <dl class="hero-facts">
             <div>
               <dt><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg> Protocols</dt>
@@ -231,7 +254,7 @@ Top MITRE ATT&amp;CK Techniques:
           <p class="section-lede">Classic Cowrie set the bar for SSH and Telnet honeypots. Cowrie-X keeps that interaction model and builds scoring and triage into the sensor. Independent project, not a fork.</p>
         </div>
 
-        <div class="table-scroll" role="region" aria-label="Cowrie-X and Classic Cowrie feature comparison" tabindex="0">
+        <div class="table-scroll">
           <table class="compare-table">
             <thead>
               <tr>
@@ -243,48 +266,47 @@ Top MITRE ATT&amp;CK Techniques:
             <tbody>
               <tr>
                 <th scope="row">Runtime</th>
-                <td>Twisted (<code>twisted.conch</code>)</td>
-                <td class="col-ours"><code>asyncio</code> + <code>asyncssh</code>, Python 3.11+</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">Twisted (<code>twisted.conch</code>)</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value"><code>asyncio</code> + <code>asyncssh</code>, Python 3.11+</span></td>
               </tr>
               <tr>
                 <th scope="row">SSH interaction</th>
-                <td>Shell, SFTP, proxy mode</td>
-                <td class="col-ours">Shell, exec, SFTP and SCP quarantine, public-key capture</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">Shell, SFTP, proxy mode</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value">Shell, exec, SFTP and SCP quarantine, public-key capture</span></td>
               </tr>
               <tr>
                 <th scope="row">HASSH</th>
-                <td>Logs the raw hash</td>
-                <td class="col-ours">33-signature classifier with optional auto-drop</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">Logs the raw hash</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value">33-signature classifier with optional auto-drop</span></td>
               </tr>
               <tr>
                 <th scope="row">MITRE ATT&amp;CK</th>
-                <td>External SIEM</td>
-                <td class="col-ours">Built-in, 22 techniques, homoglyph normalization</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">External SIEM</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value">Built-in, 22 techniques, homoglyph normalization</span></td>
               </tr>
               <tr>
                 <th scope="row">Anomaly and risk</th>
-                <td>Not built in</td>
-                <td class="col-ours">IsolationForest plus an evidence-based 0 to 100 score</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">Not built in</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value">IsolationForest plus an evidence-based 0 to 100 score</span></td>
               </tr>
               <tr>
                 <th scope="row">LLM shell</th>
-                <td>Experimental backend</td>
-                <td class="col-ours">Optional API-key fallback, 8 s timeout, hourly budget</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">Experimental backend</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value">Optional API-key fallback, 8 s timeout, hourly budget</span></td>
               </tr>
               <tr>
                 <th scope="row">Protocol traps</th>
-                <td>SSH and Telnet</td>
-                <td class="col-ours">SSH and SFTP, opt-in Telnet, HTTP and UDP DNS</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">SSH and Telnet</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value">SSH and SFTP, opt-in Telnet, HTTP and UDP DNS</span></td>
               </tr>
               <tr>
                 <th scope="row">Triage and output</th>
-                <td>Separate <code>playlog</code>, Cowrie JSONL</td>
-                <td class="col-ours"><code>watch</code>, <code>stats</code>, <code>replay</code>; <code>cowrie</code> JSONL; Wazuh, ELK, Splunk</td>
+                <td data-label="Classic Cowrie"><span class="cell-value">Separate <code>playlog</code>, Cowrie JSONL</span></td>
+                <td class="col-ours" data-label="Cowrie-X"><span class="cell-value"><code>watch</code>, <code>stats</code>, <code>replay</code>; <code>cowrie</code> JSONL; Wazuh, ELK, Splunk</span></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-hint">Scroll sideways for the full table.</p>
       </div>
     </section>
 
@@ -450,26 +472,44 @@ cowrie-x run</code></pre>
 
         <div class="faq">
           <h3 class="faq-title"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> Common questions</h3>
-          <details>
-            <summary>Is Cowrie-X a fork of Cowrie?</summary>
-            <p>No. It is an independent clean-room Python honeypot inspired by Cowrie's interaction model and shares no code or governance with it.</p>
-          </details>
-          <details>
-            <summary>Does it need Redis, ClickHouse or a database?</summary>
-            <p>No. One process writes JSONL events and TTY logs. SIEM packs, webhook and syslog shipping are opt-in.</p>
-          </details>
-          <details>
-            <summary>Can attacker commands run on my host?</summary>
-            <p>Never. Commands hit an in-memory VFS, a deterministic mock, an optional API-key LLM, or an opt-in no-network Docker or gVisor sandbox.</p>
-          </details>
-          <details>
-            <summary>What does the optional LLM do?</summary>
-            <p>Only unfamiliar commands fall back to it, with an 8 s timeout, hourly and per-session budgets, and secret redaction. Leave the key blank and everything stays local.</p>
-          </details>
-          <details>
-            <summary>Which Python versions are tested?</summary>
-            <p>Python 3.11 to 3.13 in CI, with warnings treated as errors and an 80%+ coverage gate.</p>
-          </details>
+          <div class="faq-list">
+            <details>
+              <summary>Is Cowrie-X a fork of Cowrie?</summary>
+              <p>No. It is an independent clean-room Python honeypot inspired by Cowrie's interaction model and shares no code or governance with it.</p>
+            </details>
+            <details>
+              <summary>Does it need Redis, ClickHouse or a database?</summary>
+              <p>No. One process writes JSONL events and TTY logs. SIEM packs, webhook and syslog shipping are opt-in.</p>
+            </details>
+            <details>
+              <summary>Can attacker commands run on my host?</summary>
+              <p>Never. Commands hit an in-memory VFS, a deterministic mock, an optional API-key LLM, or an opt-in no-network Docker or gVisor sandbox.</p>
+            </details>
+            <details>
+              <summary>What does the optional LLM do?</summary>
+              <p>Only unfamiliar commands fall back to it, with an 8 s timeout, hourly and per-session budgets, and secret redaction. Leave the key blank and everything stays local.</p>
+            </details>
+            <details>
+              <summary>Which Python versions are tested?</summary>
+              <p>Python 3.11 to 3.13 in CI, with warnings treated as errors and an 80%+ coverage gate.</p>
+            </details>
+            <details>
+              <summary>Does it run on Windows?</summary>
+              <p>Yes for development: Python 3.11+ runs on Linux, macOS and Windows. The Docker image, systemd unit and firewall hints target Linux; production honeypots belong on a Linux VM or container.</p>
+            </details>
+            <details>
+              <summary>Can I use it commercially?</summary>
+              <p>Yes. Cowrie-X is MIT licensed; use, modify and redistribute it, including in commercial work, provided the copyright and permission notice are kept. Only deploy it on networks you own or are authorised to test.</p>
+            </details>
+            <details>
+              <summary>How do I contribute or report a bug?</summary>
+              <p>Open an issue or pull request on GitHub. CI runs strict pytest, ruff and bandit on Python 3.11 to 3.13; report vulnerabilities privately through GitHub Security Advisories as described in SECURITY.md.</p>
+            </details>
+            <details>
+              <summary>What are the single-node limits?</summary>
+              <p>One sensor keeps rate limits in memory (30 connections per IP per minute and 200 total by default) and writes JSONL locally without rotation. Run several sensors with a log shipper for larger networks.</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>
@@ -492,6 +532,7 @@ cowrie-x run</code></pre>
           <p class="footer-col-title">Project</p>
           <a href="https://github.com/kontoldemon/meowowm"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub</a>
           <a href="https://github.com/kontoldemon/meowowm/releases"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg> Releases</a>
+          <a href="https://github.com/kontoldemon/meowowm/blob/main/CHANGELOG.md"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Changelog</a>
           <a href="https://github.com/kontoldemon/meowowm/issues"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> Issues</a>
           <a href="https://github.com/kontoldemon/meowowm/blob/main/LICENSE"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> MIT License</a>
         </div>
