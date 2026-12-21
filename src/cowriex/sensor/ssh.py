@@ -78,7 +78,7 @@ class CowrieXSSHServer(asyncssh.SSHServer):
         if self.hassh is None and self.conn is not None and self.settings.fingerprinting.enable_hassh:
             self._capture_hassh()
         if self._accepted:
-            self.limiter.release(self.src_ip)
+            self.limiter.release_nowait(self.src_ip)
             self._accepted = False
         self._tty_logger.close()
         asyncio.create_task(
@@ -123,10 +123,10 @@ class CowrieXSSHServer(asyncssh.SSHServer):
             self._capture_hassh()
         if (
             self.hassh
-            and self.settings.deception.hassh_action == "drop"
             and hassh_action_applies(
-                self.hassh_dna.lookup(self.hassh),
+                self.settings.deception.hassh_action,
                 self.settings.deception.hassh_threshold,
+                self.hassh_dna.lookup(self.hassh),
             )
         ):
             asyncio.create_task(

@@ -1,8 +1,34 @@
+<p align="center">
+  <img src="assets/cowrie-x-banner.png" alt="Cowrie-X Banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/license-MIT-10B981?style=for-the-badge" alt="MIT License" />
+  <img src="https://img.shields.io/badge/protocol-AsyncSSH%20%2B%20SFTP-0EA5E9?style=for-the-badge" alt="AsyncSSH + SFTP" />
+  <img src="https://img.shields.io/badge/telemetry-JSONL%20%7C%20Wazuh%20%7C%20ELK%20%7C%20Splunk-6366F1?style=for-the-badge" alt="SIEM Ready" />
+</p>
+
 # Cowrie-X
 
-A lightweight, standalone, next-generation **AsyncSSH honeypot** inspired by Cowrie's interaction model, built from the ground up with native **HASSH client fingerprinting**, **homoglyph-normalized MITRE ATT&CK mapping**, **IsolationForest anomaly detection**, **evidence-based session risk scoring**, and an optional **hybrid LLM Virtual File System (VFS)**.
+A lightweight, standalone, next-generation **AsyncSSH honeypot** inspired by Cowrie's interaction model, built from the ground up with native **HASSH client fingerprinting**, **homoglyph-normalized MITRE ATT&CK mapping**, **IsolationForest anomaly detection**, **evidence-based session risk scoring**, **SFTP payload quarantine**, and an optional **API-key hybrid LLM Virtual File System (VFS)**.
 
 > **Note:** Cowrie-X is an independent open-source clean-room Python honeypot and is not affiliated with the upstream Cowrie project.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Internet Attacker (SSH / SFTP / HTTP / DNS)"] --> B["AsyncSSH & SFTP Sensor"]
+    B --> C["HASSH Fingerprint + Rate Limiter"]
+    B --> D["Hybrid VFS + Optional API-Key LLM"]
+    B --> E["SHA256 Payload Quarantine"]
+    C --> F["MITRE ATT&CK (61 Homoglyphs) + IsolationForest"]
+    D --> F
+    F --> G["Evidence-Based Risk Scorer (0-100)"]
+    G --> H["EventBus: JSONL / Cowrie-Compat / Webhook / Syslog"]
+    H --> I["CLI stats & asciinema replay / Wazuh / ELK / Splunk"]
+```
 
 ## Key Features
 

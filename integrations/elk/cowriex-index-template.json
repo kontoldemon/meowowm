@@ -1,0 +1,29 @@
+{
+  "index_patterns": ["cowriex-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "properties": {
+        "timestamp": { "type": "date" },
+        "eventid": { "type": "keyword" },
+        "session": { "type": "keyword" },
+        "src_ip": { "type": "ip" },
+        "src_port": { "type": "integer" },
+        "username": { "type": "keyword" },
+        "hassh": { "type": "keyword" },
+        "client_version": { "type": "keyword" },
+        "risk_score": { "type": "integer" },
+        "should_alert": { "type": "boolean" },
+        "mitre_techniques": { "type": "keyword" },
+        "input": { "type": "text", "fields": { "keyword": { "type": "keyword", "ignore_above": 512 } } },
+        "url": { "type": "keyword" },
+        "sha256": { "type": "keyword" },
+        "filename": { "type": "keyword" },
+        "honeytoken": { "type": "keyword" }
+      }
+    }
+  }
+}

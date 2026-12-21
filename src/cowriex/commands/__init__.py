@@ -103,6 +103,23 @@ class CommandAdapter:
         self._output_chunks.clear()
         return result
 
+    def run(self, command_line: str) -> str:
+        """Execute a registered command line and return its captured stdout/stderr."""
+        import shlex
+
+        from .base import commands as registry
+
+        parts = shlex.split(command_line)
+        if not parts:
+            return ""
+        handler_cls = registry.get(parts[0])
+        if handler_cls is None:
+            raise KeyError(parts[0])
+        self._output_chunks.clear()
+        cmd_obj = handler_cls(self, *parts[1:])
+        cmd_obj.start()
+        return self.flush()
+
 
 # Re-export for convenience
 __all__ = ["Command", "CommandAdapter"]

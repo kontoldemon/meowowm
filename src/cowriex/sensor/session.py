@@ -115,8 +115,9 @@ class CowrieXSession(asyncssh.SSHServerSession):
         if self._sftp_stream is not None:
             self._sftp_stream.data_received(data, datatype)
             return
+        raw_bytes = data if isinstance(data, bytes) else data.encode("utf-8", errors="ignore")
         text = data.decode("utf-8", errors="ignore") if isinstance(data, bytes) else data
-        if detect_fuzz(text):
+        if detect_fuzz(raw_bytes, self.server.src_ip):
             asyncio.create_task(
                 self.server.emit_event("cowriex.session.fuzz", {"reason": "binary_fuzz_input"})
             )
