@@ -66,6 +66,10 @@ async def start_http_trap(
         if not limiter.acquire_nowait(src_ip):
             logger.warning("HTTP trap rate limit rejected %s", src_ip)
             try:
+                await asyncio.wait_for(reader.read(4096), timeout=0.5)
+            except (TimeoutError, OSError):
+                pass
+            try:
                 writer.write(
                     b"HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                 )
