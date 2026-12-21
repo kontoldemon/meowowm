@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#live-demo">Live Demo</a> &bull;
-  <a href="#why-cowrie-x">Comparison</a> &bull;
+  <a href="#cowrie-x-vs-classic-cowrie">Cowrie-X vs. Cowrie</a> &bull;
   <a href="#quick-start">Quick Start</a> &bull;
   <a href="#optional-api-key-llm">Hybrid LLM</a> &bull;
   <a href="#siem-integrations">SIEM Packs</a>
@@ -44,19 +44,24 @@ flowchart LR
     H --> I["CLI stats & asciinema replay / Wazuh / ELK / Splunk"]
 ```
 
-## Why Cowrie-X?
+## Cowrie-X vs. Classic Cowrie
 
-| Capability | Cowrie-X | Classic Cowrie | Basic SSH Honeypot |
-| --- | :---: | :---: | :---: |
-| Async Python 3.11+ (`asyncssh`) | Yes | Twisted | Varies |
-| Native HASSH + 33-signature DNA & Drop Mode | Built-in | Log only | No |
-| 61-Entry Homoglyph-Normalized MITRE ATT&CK | Built-in (22 TTPs) | External | No |
-| Persistent IsolationForest ML Anomaly Score | Built-in (16 features) | No | No |
-| Evidence-Based Session Risk Scoring (0-100) | Built-in | No | No |
-| SFTP Binary Upload SHA256 Quarantine | Built-in | Yes | No |
-| Hybrid API-Key LLM VFS Fallback (8s timeout) | Optional (`LLM_API_KEY`) | Experimental | No |
-| Cowrie-Compatible JSONL + Wazuh / ELK / Splunk | Built-in | Native | Partial |
-| Zero-Dependency CLI `stats` + `asciinema` Export | Built-in | Separate `playlog` | No |
+Cowrie is the gold-standard SSH/Telnet honeypot for logging, proxy mode, and session replay. **Cowrie-X** builds on that interaction model for modern Python 3.11+ deployments that want built-in threat classification, ML scoring, and zero-database triage out of the box:
+
+| Feature | Classic Cowrie | Cowrie-X |
+| --- | --- | --- |
+| **Async Runtime** | Twisted (`twisted.conch`) | Modern `asyncio` + `asyncssh` (Python 3.11+) |
+| **SSH / SFTP Interaction** | Medium-interaction shell, SFTP, SSH proxy mode | AsyncSSH shell, exec, SFTP upload quarantine |
+| **HASSH Fingerprinting** | Logs raw HASSH hash | Built-in **33-signature HASSH DNA** classifier + optional **auto-drop** mode |
+| **MITRE ATT&CK Mapping** | External SIEM / post-processing | Built-in **22 TTPs** + **61-entry Unicode homoglyph normalization** |
+| **ML Anomaly Detection** | Not built-in | Built-in persistent **16-feature IsolationForest** detector |
+| **Session Risk Scoring** | Not built-in | Built-in **evidence-based 0-100 scorer** (deduplicated per TTP, critical TTP alerts) |
+| **Canary Honey-Tokens** | Custom honeyfs files | Built-in canary credential files + dedicated `honeytoken.access` alert event |
+| **Anti-Fingerprinting** | Configurable banners / honeyfs | 2nd-attempt realistic auth pacing, `80 ms` banner delay, per-IP rate limiting (`30/IP/min`) |
+| **LLM Shell Emulation** | Experimental LLM backend | Optional API-key LLM fallback (OpenAI/DeepSeek/Gemini/Groq/Anthropic) with 8s timeout & hourly budget |
+| **Multi-Protocol Traps** | SSH + Telnet | SSH + SFTP + opt-in zero-dependency **HTTP** (`/.env`, `/wp-login.php`) & **UDP DNS** traps |
+| **CLI Triage & Replay** | Separate `playlog` utility | Built-in `cowrie-x stats` log analytics + `cowrie-x replay --timed` & **`--asciinema`** `.cast` export |
+| **SIEM Compatibility** | Native Cowrie JSONL | Native `cowriex` JSONL **or** drop-in `output.format: cowrie` + Wazuh, ELK & Splunk packs |
 
 ## Quick Start
 
