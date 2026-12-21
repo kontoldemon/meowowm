@@ -508,7 +508,7 @@ cowrie-x run</code></pre>
             </details>
             <details>
               <summary>What are the single-node limits?</summary>
-              <p>One sensor keeps rate limits in memory (30 connections per IP per minute and 200 total by default) and writes JSONL locally without rotation. Run several sensors with a log shipper for larger networks.</p>
+              <p>One sensor keeps rate limits in memory (30 connections per IP per minute and 200 total by default) and writes JSONL locally, rotating at 50 MB with 3 backups by default. Run several sensors with a log shipper for larger networks.</p>
             </details>
           </div>
         </div>
