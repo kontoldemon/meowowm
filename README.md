@@ -66,7 +66,7 @@ Cowrie is the gold-standard SSH/Telnet honeypot for logging, proxy mode, and ses
 
 ## Measured Performance
 
-All numbers below are directly measured with [`scripts/benchmark.py`](scripts/benchmark.py) (Python 3.13, 4-core host) — no synthetic multipliers:
+All numbers below are directly measured with [`scripts/benchmark.py`](scripts/benchmark.py) (Python 3.13, 4-core host), with no synthetic multipliers:
 
 | Metric | Measured Result |
 | --- | --- |
@@ -78,9 +78,9 @@ Want to benchmark **Cowrie-X vs. `cowrie/cowrie:latest`** side by side on your o
 
 ## Documentation
 
-- **[Installation Guide](docs/INSTALLATION.md)** — Docker Compose, Linux `systemd` service, `iptables` port `22 -> 2222` redirect, GeoIP2 setup
-- **[Configuration Reference](docs/CONFIGURATION.md)** — Full YAML schema, persona profiles, API-key LLM, and `COWRIEX_*` environment overrides
-- **[Benchmarks & Reproducibility](docs/BENCHMARKS.md)** — Measured throughput/latency and side-by-side Docker benchmark harness
+- **[Installation Guide](docs/INSTALLATION.md):** Docker Compose, Linux `systemd` service, `iptables` port `22 → 2222` redirect, GeoIP2 setup
+- **[Configuration Reference](docs/CONFIGURATION.md):** Full YAML schema, persona profiles, API-key LLM, and `COWRIEX_*` environment overrides
+- **[Benchmarks & Reproducibility](docs/BENCHMARKS.md):** Measured throughput/latency and side-by-side Docker benchmark harness
 
 ## Quick Start
 
@@ -104,7 +104,7 @@ Disabled by default; enable any of them in `configs/cowrie-x.yaml`:
 
 | Trap | Config | Default Port | Behaviour |
 | --- | --- | --- | --- |
-| Telnet | `protocols.telnet.enabled: true` | 2323/tcp | Login prompt -> VFS/mock shell; reuses the same events and risk scorer |
+| Telnet | `protocols.telnet.enabled: true` | 2323/tcp | Login prompt → VFS/mock shell; reuses the same events and risk scorer |
 | HTTP | `protocols.http.enabled: true` | 8081/tcp | Fake `/.env`, `/wp-login.php`, `/admin`; logs User-Agent + POST body (1 KB cap), 120 req/min per IP |
 | DNS | `protocols.dns.enabled: true` | 5353/udp | Answers A queries with `protocols.dns.reply_ip` (`10.0.0.4`), logs `qtype`; 200 queries/min per IP |
 

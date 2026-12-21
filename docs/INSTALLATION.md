@@ -18,7 +18,7 @@ Default ports & persisted volumes:
 
 ## 2. Linux Production Install (systemd + Port 22 Redirect)
 
-Never expose your real management SSH on port 22 alongside a honeypot. Move real OpenSSH to a high port (e.g. `22022`) and redirect public `22/tcp -> 2222/tcp` to Cowrie-X.
+Never expose your real management SSH on port 22 alongside a honeypot. Move real OpenSSH to a high port (e.g. `22022`) and redirect public `22/tcp → 2222/tcp` to Cowrie-X.
 
 ### Step A: Create an unprivileged user and install Cowrie-X
 

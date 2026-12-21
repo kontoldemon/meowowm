@@ -1,6 +1,6 @@
 # Performance & Benchmarks
 
-Cowrie-X publishes **only directly measured, reproducible metrics** — never synthetic marketing multipliers. Every number below was produced by running `scripts/benchmark.py` in this repository.
+Cowrie-X publishes **only directly measured, reproducible metrics**, with no synthetic marketing multipliers. Every number below was produced by running `scripts/benchmark.py` in this repository.
 
 ## 1. Local Benchmark Results (Cowrie-X v0.4.0)
 
@@ -8,10 +8,10 @@ Cowrie-X publishes **only directly measured, reproducible metrics** — never sy
 
 | Workload | Throughput / Time | Latency |
 | --- | --- | --- |
-| **Cold AsyncSSH server startup** (incl. Ed25519 keygen) | **57.98–83.81 ms** | — |
+| **Cold AsyncSSH server startup** (incl. Ed25519 keygen) | **57.98-83.81 ms** | N/A |
 | **MITRE ATT&CK (61 homoglyphs + 22 TTPs) + Risk Scorer** (10,000 cmds) | **11,159.9 events/sec** | **89.6 µs** avg / event |
 | **Full Pipeline + 16-feature IsolationForest ML** (300 cmds) | **40.6 events/sec** | **p50 14.56 ms** / **p95 30.13 ms** / p99 459.7 ms* |
-| **Process RSS Memory** (with scikit-learn loaded) | **205.7 MB** | — |
+| **Process RSS Memory** (with scikit-learn loaded) | **205.7 MB** | N/A |
 
 \* *The p99 spike (459.7 ms) occurs only when IsolationForest periodically retrains on the sliding 100-command window every 50 commands; normal inference sits at 14.56 ms median.*
 
