@@ -47,6 +47,21 @@
 
   document.querySelectorAll("[data-copy]").forEach((button) => {
     let resetTimer;
+    const use = button.querySelector("use");
+    const label = button.querySelector(".sr-only");
+
+    const setState = (copied) => {
+      if (use) {
+        use.setAttribute("href", copied ? "#i-check" : "#i-copy");
+      }
+      const text = copied ? "Copied" : "Copy";
+      if (label) {
+        label.textContent = text;
+      }
+      button.setAttribute("aria-label", copied ? "Copied" : "Copy command");
+      button.title = text;
+    };
+
     button.addEventListener("click", async () => {
       const block = button.closest(".code");
       const code = block ? block.querySelector("code") : null;
@@ -76,11 +91,9 @@
         }
       }
 
-      button.textContent = copied ? "copied" : "select + copy";
+      setState(copied);
       window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        button.textContent = "copy";
-      }, 1800);
+      resetTimer = window.setTimeout(() => setState(false), 1800);
     });
   });
 })();
