@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -74,8 +75,38 @@ async def start_server(settings: Settings) -> tuple[asyncssh.SSHAcceptor, EventB
 
 async def run_forever(settings: Settings) -> None:
     server, bus = await start_server(settings)
+    extra_servers: list[asyncio.Server] = []
+    extra_transports: list[asyncio.DatagramTransport] = []
+    scorer = RiskScorer()
+    if settings.protocols.http.enabled:
+        from .protocols.http_trap import start_http_trap
+
+        extra_servers.append(
+            await start_http_trap(
+                settings.protocols.http.listen_host,
+                settings.protocols.http.port,
+                bus,
+                scorer,
+            )
+        )
+    if settings.protocols.dns.enabled:
+        from .protocols.dns_trap import start_dns_trap
+
+        extra_transports.append(
+            await start_dns_trap(
+                settings.protocols.dns.listen_host,
+                settings.protocols.dns.port,
+                bus,
+                scorer,
+                reply_ip=settings.protocols.dns.reply_ip,
+            )
+        )
     try:
         await server.wait_closed()
     finally:
         server.close()
+        for srv in extra_servers:
+            srv.close()
+        for tr in extra_transports:
+            tr.close()
         await bus.close()

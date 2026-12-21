@@ -26,6 +26,7 @@ _COWRIE_EVENT_MAP: dict[str, str] = {
     "cowriex.command.input": "cowrie.command.input",
     "cowriex.command.output": "cowrie.command.output",
     "cowriex.session.file_download": "cowrie.session.file_download",
+    "cowriex.session.file_upload": "cowrie.session.file_upload",
     "cowriex.session.fuzz": "cowrie.session.fuzz",
     "cowriex.honeytoken.access": "cowrie.honeytoken.access",
     "cowriex.hassh.drop": "cowrie.hassh.drop",

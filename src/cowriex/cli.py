@@ -44,7 +44,7 @@ fingerprinting:
 llm:
   provider: "openai"
   model: "openai/gpt-4o-mini"
-  endpoint: ""            # Optional custom OpenAI-compatible or Ollama endpoint
+  endpoint: ""            # Optional custom OpenAI-compatible API endpoint
   api_key: ""             # Leave blank for fast deterministic local shell
   timeout_seconds: 8.0
   global_hourly_limit: 60

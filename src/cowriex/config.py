@@ -88,6 +88,24 @@ class OutputSettings(BaseModel):
     syslog_port: int = 514
 
 
+class HTTPTrapSettings(BaseModel):
+    enabled: bool = False
+    listen_host: str = "0.0.0.0"
+    port: int = 8081
+
+
+class DNSTrapSettings(BaseModel):
+    enabled: bool = False
+    listen_host: str = "0.0.0.0"
+    port: int = 5353
+    reply_ip: str = "10.0.0.4"
+
+
+class ProtocolsSettings(BaseModel):
+    http: HTTPTrapSettings = Field(default_factory=HTTPTrapSettings)
+    dns: DNSTrapSettings = Field(default_factory=DNSTrapSettings)
+
+
 class Settings(BaseModel):
     honeypot: HoneypotSettings = Field(default_factory=HoneypotSettings)
     deception: DeceptionSettings = Field(default_factory=DeceptionSettings)
@@ -95,6 +113,7 @@ class Settings(BaseModel):
     llm: LLMSettings = Field(default_factory=LLMSettings)
     anomaly: AnomalySettings = Field(default_factory=AnomalySettings)
     output: OutputSettings = Field(default_factory=OutputSettings)
+    protocols: ProtocolsSettings = Field(default_factory=ProtocolsSettings)
 
 
 def _apply_env_overrides(data: dict[str, Any]) -> dict[str, Any]:

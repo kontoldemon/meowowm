@@ -47,3 +47,14 @@ output:
   webhook_min_risk: 70
   syslog_host: ""
   syslog_port: 514
+
+protocols:
+  http:
+    enabled: false
+    listen_host: "0.0.0.0"
+    port: 8081
+  dns:
+    enabled: false
+    listen_host: "0.0.0.0"
+    port: 5353
+    reply_ip: "10.0.0.4"

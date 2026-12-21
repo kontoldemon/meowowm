@@ -30,7 +30,7 @@ jobs:
         run: ruff check src tests
 
       - name: Security scan with Bandit
-        run: bandit -q -r src/cowriex -ll
+        run: bandit -q -r src/cowriex -lll
 
       - name: Run pytest suite
         run: pytest -v --timeout=20

@@ -40,7 +40,7 @@ cowrie-x/
 │   ├── anomaly.py              # 16-feature IsolationForest detector with JSON state persistence
 │   ├── geoip.py                # Optional MaxMind GeoIP2 lookup
 │   ├── vfs.py                  # In-memory Linux VFS + 8 generic enterprise canary honey-tokens
-│   ├── vfs_agent.py            # Optional OpenAI-compatible/DeepSeek/Ollama LLM fallback (8s cap)
+│   ├── vfs_agent.py            # Optional API-key LLM fallback (OpenAI/DeepSeek/Gemini/Groq, 8s cap)
 │   ├── sandbox.py              # Optional Docker/gVisor sandbox wrapper
 │   ├── honeyfs_seed.py         # Exports generated VFS tree to disk
 │   ├── commands/               # Realistic Linux command registry (`ls`, `cat`, `id`, `uname`, etc.)
@@ -72,21 +72,21 @@ ruff check src tests
 
 ## 5. Recommended Upgrade Roadmap (For Next Agents)
 
-Already implemented in v0.1.0:
-- Standalone AsyncSSH server (`gss_host=None` for fast Windows/offline startup), HASSH, MITRE ATT&CK, IsolationForest, evidence-based risk scorer (0-100), hybrid VFS/LLM fallback.
-- Safe `wget`/`curl`/`tftp` download URL interception (`cowriex.session.file_download`) and SHA256 artifact quarantine helper (`src/cowriex/sensor/downloads.py`).
-- Cowrie-compatible JSONL output mode (`output.format: cowrie`) for Wazuh/Splunk/ELK drop-in ingestion.
+Already implemented in v0.2.0:
+- Standalone AsyncSSH server (`gss_host=None` for fast Windows/offline startup), HASSH, MITRE ATT&CK, IsolationForest, evidence-based risk scorer (0-100), hybrid API-key LLM VFS fallback.
+- Safe `wget`/`curl`/`tftp` download URL interception (`cowriex.session.file_download`), SFTP binary upload capture (`src/cowriex/sensor/sftp.py`), and SHA256 artifact quarantine (`src/cowriex/sensor/downloads.py`).
+- Optional zero-dependency HTTP (`/.env`, `/wp-login.php`) and UDP DNS deception traps (`src/cowriex/protocols/`, off by default).
+- Cowrie-compatible JSONL output mode (`output.format: cowrie`) plus ready-to-use Wazuh SIEM rules (`integrations/wazuh/`).
 - CLI `cowrie-x stats` log analytics and `cowrie-x replay --timed` / `--asciinema` v2 `.cast` export.
 - OS persona profiles under `configs/profiles/` (`ubuntu-cloud.yaml`, `alpine-container.yaml`, `iot-router.yaml`).
 - GitHub Actions CI (`.github/workflows/ci.yml`), `CONTRIBUTING.md`, and `SECURITY.md`.
 
 Next prioritized upgrades:
 
-1. **SFTP / SCP Binary Upload Capture:** Attach an AsyncSSH `SFTPServer` subsystem to `CowrieXSSHServer` that pipes uploaded files into `save_captured_payload()` (never execute) and emits `cowriex.session.file_upload`.
-2. **Optional Multi-Protocol Plugins (`dns`, `http`, `telnet`):** Wire opt-in `protocols.dns` and `protocols.http` modules in `configs/cowrie-x.yaml` (default `enabled: false`) feeding the same `EventBus` and `RiskScorer`.
-3. **SIEM Packs (`integrations/`):** Add ready-to-use Wazuh decoder/rules and Splunk/ELK field mappings under `integrations/`.
-4. **First-Class Local Ollama Support:** Add a zero-key Ollama profile and streaming/healthcheck test for air-gapped labs.
-5. **High Test Coverage (>= 90%):** Expand unit tests across `commands/`, `vfs.py`, `vfs_agent.py`, and `hassh.py` to enforce a `>= 90%` coverage gate in CI.
+1. **Splunk / ELK Dashboards (`integrations/`):** Add prebuilt Kibana/OpenSearch index templates and Splunk field extractions under `integrations/`.
+2. **High Test Coverage (>= 90%):** Expand unit tests across `commands/`, `vfs.py`, `vfs_agent.py`, and `hassh.py` to enforce a `>= 90%` coverage gate in CI.
+3. **Multi-Arch Docker Release Workflow:** Publish `ghcr.io` `linux/amd64` and `linux/arm64` container images on git tags.
+4. **LLM Provider Guardrails:** Keep LLM integration strictly API-key configurable (OpenAI, DeepSeek, Gemini, Groq, Anthropic, or custom OpenAI-compatible endpoints via `llm.api_key` / `LLM_API_KEY`); do not bundle local model runtimes like Ollama.
 
 ## 6. Known Notes for Next Agent
 

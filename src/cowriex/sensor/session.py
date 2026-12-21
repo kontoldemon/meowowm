@@ -12,6 +12,7 @@ from ..commands.base import commands as cmd_registry
 from ..vfs import VirtualFileSystem
 from ..vfs_agent import VFSAgent, VFSContext
 from .downloads import detect_download_tool, extract_download_urls
+from .sftp import CowrieXSFTPServer
 from .tty import detect_fuzz
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ class CowrieXSession(asyncssh.SSHServerSession):
         self.chan: asyncssh.SSHServerChannel | None = None
         self._buffer = ""
         self._exec_cmd: str | None = None
+        self._sftp_stream: asyncssh.SSHServerSession | None = None
 
         context = VFSContext(
             hostname=server.settings.honeypot.hostname,
@@ -57,11 +59,35 @@ class CowrieXSession(asyncssh.SSHServerSession):
         self._exec_cmd = command
         return True
 
+    def subsystem_requested(self, subsystem: str) -> bool:
+        if subsystem == "sftp" and self.chan is not None:
+            from asyncssh.stream import SSHServerStreamSession
+
+            self.chan.set_encoding(None)
+            sftp_session = SSHServerStreamSession(None, CowrieXSFTPServer, 3, False)
+            sftp_session.connection_made(self.chan)
+            if sftp_session.subsystem_requested(subsystem):
+                self._sftp_stream = sftp_session
+                return True
+        return False
+
     def session_started(self) -> None:
+        if self._sftp_stream is not None:
+            self._sftp_stream.session_started()
+            return
         if self._exec_cmd is not None:
             asyncio.create_task(self._handle_exec(self._exec_cmd))
             return
         asyncio.create_task(self._send_welcome())
+
+    def eof_received(self) -> bool | None:
+        if self._sftp_stream is not None:
+            return self._sftp_stream.eof_received()
+        return False
+
+    def connection_lost(self, exc: Exception | None) -> None:
+        if self._sftp_stream is not None:
+            self._sftp_stream.connection_lost(exc)
 
     async def _send_welcome(self) -> None:
         delay = float(self.server.settings.honeypot.banner_delay)
@@ -86,6 +112,9 @@ class CowrieXSession(asyncssh.SSHServerSession):
                 self.chan.exit(0)
 
     def data_received(self, data: str | bytes, datatype: asyncssh.DataType) -> None:
+        if self._sftp_stream is not None:
+            self._sftp_stream.data_received(data, datatype)
+            return
         text = data.decode("utf-8", errors="ignore") if isinstance(data, bytes) else data
         if detect_fuzz(text):
             asyncio.create_task(

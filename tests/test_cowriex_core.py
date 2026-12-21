@@ -200,3 +200,106 @@ def test_persona_profiles_load() -> None:
         cfg = load_settings(root / name)
         assert cfg.honeypot.ssh_port == 2222
         assert cfg.honeypot.hostname
+
+
+@pytest.mark.asyncio
+async def test_live_sftp_upload_quarantine(tmp_path: Path) -> None:
+    settings = Settings()
+    settings.honeypot.listen_host = "127.0.0.1"
+    settings.honeypot.ssh_port = 0
+    settings.honeypot.host_key_path = str(tmp_path / "host_ed25519")
+    settings.honeypot.tty_log_dir = str(tmp_path / "tty")
+    settings.honeypot.download_dir = str(tmp_path / "downloads")
+    settings.honeypot.auth_accept_after = 1
+    settings.honeypot.banner_delay = 0.0
+    settings.anomaly.enabled = False
+    settings.output.jsonl_path = str(tmp_path / "events.jsonl")
+    settings.output.console_enabled = False
+
+    server, bus = await start_server(settings)
+    try:
+        port = server.sockets[0].getsockname()[1]
+        async with asyncssh.connect(
+            "127.0.0.1",
+            port=port,
+            username="root",
+            password="password123",
+            known_hosts=None,
+            config=None,
+            gss_host=None,
+            preferred_auth="password",
+        ) as conn:
+            async with conn.start_sftp_client() as sftp:
+                async with sftp.open("/tmp/dropper.sh", "wb") as fh:
+                    await fh.write(b"#!/bin/sh\necho pwned\n")
+        await asyncio.sleep(0.15)
+    finally:
+        server.close()
+        await server.wait_closed()
+        await bus.close()
+
+    rows = [json.loads(ln) for ln in (tmp_path / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    uploads = [r for r in rows if r.get("eventid") == "cowriex.session.file_upload"]
+    assert len(uploads) == 1
+    assert uploads[0]["filename"] == "/tmp/dropper.sh"
+    assert Path(uploads[0]["outfile"]).exists()
+
+
+@pytest.mark.asyncio
+async def test_optional_http_and_dns_traps(tmp_path: Path) -> None:
+    import socket as _socket
+
+    from cowriex.config import OutputSettings
+    from cowriex.outputs import EventBus
+    from cowriex.protocols.dns_trap import start_dns_trap
+    from cowriex.protocols.http_trap import start_http_trap
+
+    jsonl = tmp_path / "multi.jsonl"
+    bus = EventBus(OutputSettings(jsonl_path=str(jsonl), console_enabled=False))
+    scorer = RiskScorer()
+
+    http_srv = await start_http_trap("127.0.0.1", 0, bus, scorer)
+    dns_tr = await start_dns_trap("127.0.0.1", 0, bus, scorer, reply_ip="10.0.0.4")
+    try:
+        http_port = http_srv.sockets[0].getsockname()[1]
+        reader, writer = await asyncio.open_connection("127.0.0.1", http_port)
+        writer.write(b"GET /.env HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        await writer.drain()
+        resp = await reader.read(4096)
+        writer.close()
+        await writer.wait_closed()
+        assert b"200 OK" in resp
+        assert b"AKIAIOSFODNN7EXAMPLE" in resp
+
+        dns_port = dns_tr.get_extra_info("sockname")[1]
+        # Minimal DNS A query for "example.com"
+        query = (
+            b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00"
+            b"\x07example\x03com\x00\x00\x01\x00\x01"
+        )
+
+        def _udp_roundtrip() -> bytes:
+            sock = _socket.socket(_socket.AF_INET, _socket.SOCK_DGRAM)
+            sock.settimeout(2.0)
+            try:
+                sock.sendto(query, ("127.0.0.1", dns_port))
+                reply_bytes, _ = sock.recvfrom(512)
+                return reply_bytes
+            finally:
+                sock.close()
+
+        reply = await asyncio.to_thread(_udp_roundtrip)
+        assert reply[:2] == b"\x12\x34"
+        assert _socket.inet_aton("10.0.0.4") in reply
+
+        await asyncio.sleep(0.15)
+    finally:
+        http_srv.close()
+        await http_srv.wait_closed()
+        dns_tr.close()
+        await bus.close()
+
+    rows = [json.loads(ln) for ln in jsonl.read_text(encoding="utf-8").splitlines()]
+    ev_ids = {r["eventid"] for r in rows}
+    assert "cowriex.http.request" in ev_ids
+    assert "cowriex.dns.query" in ev_ids
