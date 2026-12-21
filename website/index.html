@@ -313,10 +313,19 @@ $ cowrie-x replay var/log/cowrie-x/tty/&lt;id&gt;/tty.log --asciinema out.cast</
 
     <section class="section section--ink" id="benchmarks" aria-labelledby="benchmarks-title">
       <div class="wrap">
-        <div class="section-head">
-          <p class="kicker kicker--light"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> measured, not asserted</p>
-          <h2 id="benchmarks-title">Head-to-head on Linux Docker</h2>
-          <p class="section-lede">Ubuntu 24.04 LTS (Python 3.12) against <code>cowrie/cowrie:latest</code> with the repo's reproducible harness.</p>
+        <div class="bench-head">
+          <div class="section-head">
+            <p class="kicker kicker--light"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> measured, not asserted</p>
+            <h2 id="benchmarks-title">Head-to-head on Linux Docker</h2>
+            <p class="section-lede">Ubuntu 24.04 LTS (Python 3.12) against <code>cowrie/cowrie:latest</code> with the repo's reproducible harness.</p>
+          </div>
+          <p class="bench-links">
+            <a href="https://github.com/kontoldemon/meowowm/actions/workflows/benchmark.yml">Run the benchmark workflow</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/kontoldemon/meowowm/actions/runs/50748999379">Verified run #50748999379</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/kontoldemon/meowowm/blob/main/docs/BENCHMARKS.md">Methodology and raw numbers</a>
+          </p>
         </div>
 
         <div class="bench-grid">
@@ -360,13 +369,6 @@ $ cowrie-x replay var/log/cowrie-x/tty/&lt;id&gt;/tty.log --asciinema out.cast</
         </div>
 
         <p class="bench-note">Honest trade-off: once IsolationForest loads at command #10, RSS rises to 105.3 MiB and 12-way bursts run at 54.8 sessions/sec with full ML + MITRE, versus 166.7/sec of raw un-scored Twisted logging.</p>
-        <p class="bench-links">
-          <a href="https://github.com/kontoldemon/meowowm/actions/workflows/benchmark.yml">Run the benchmark workflow</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/kontoldemon/meowowm/actions/runs/50748999379">Verified run #50748999379</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/kontoldemon/meowowm/blob/main/docs/BENCHMARKS.md">Methodology and raw numbers</a>
-        </p>
       </div>
     </section>
 

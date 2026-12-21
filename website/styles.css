@@ -775,11 +775,24 @@ p:last-child {
 
 /* Benchmarks */
 
+.bench-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.bench-head .section-head {
+  margin-bottom: 0;
+}
+
 .bench-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: clamp(1.25rem, 3vw, 2.25rem);
-  align-items: center;
+  align-items: stretch;
 }
 
 @media (min-width: 960px) {
@@ -797,6 +810,7 @@ p:last-child {
 
 .bench-results {
   display: grid;
+  grid-auto-rows: 1fr;
 }
 
 .bench-stat {
@@ -818,7 +832,6 @@ p:last-child {
   place-items: center;
   width: 40px;
   height: 40px;
-  margin-top: 0.15rem;
   border: 1.5px solid #5A4F44;
   color: var(--on-ink);
 }
@@ -878,7 +891,7 @@ p:last-child {
 }
 
 .bench-links {
-  margin-top: 0.75rem;
+  margin: 0 0 0 auto;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--on-ink-soft);
@@ -1218,13 +1231,17 @@ p:last-child {
     padding: 0.4rem 0.62rem;
   }
 
+  .bench-head {
+    margin-bottom: 0.55rem;
+  }
+
   .bench-grid {
     gap: 1.25rem;
-    align-items: center;
+    align-items: stretch;
   }
 
   .bench-stat {
-    padding: 0.42rem 0 0.46rem;
+    padding: 0.2rem 0;
     gap: 0.7rem;
   }
 
@@ -1247,7 +1264,6 @@ p:last-child {
   }
 
   .bench-links {
-    margin-top: 0.35rem;
     font-size: 0.72rem;
   }
 
@@ -1377,8 +1393,12 @@ p:last-child {
     padding: 0.32rem 0.6rem;
   }
 
+  .bench-head {
+    margin-bottom: 0.45rem;
+  }
+
   .bench-stat {
-    padding: 0.3rem 0 0.34rem;
+    padding: 0.15rem 0;
   }
 
   .bench-note {
@@ -1388,7 +1408,7 @@ p:last-child {
   }
 
   .bench-links {
-    margin-top: 0.2rem;
+    font-size: 0.68rem;
   }
 
   .quick-aside {
