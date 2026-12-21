@@ -101,6 +101,18 @@ async def run_forever(settings: Settings) -> None:
                 reply_ip=settings.protocols.dns.reply_ip,
             )
         )
+    if settings.protocols.telnet.enabled:
+        from .protocols.telnet_trap import start_telnet_trap
+
+        extra_servers.append(
+            await start_telnet_trap(
+                settings.protocols.telnet.listen_host,
+                settings.protocols.telnet.port,
+                bus,
+                scorer,
+                settings,
+            )
+        )
     try:
         await server.wait_closed()
     finally:

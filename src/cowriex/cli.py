@@ -11,8 +11,15 @@ import time
 from pathlib import Path
 
 from . import __version__
-from .analytics import export_asciinema_cast, format_stats_report, parse_tty_log, summarize_jsonl
+from .analytics import (
+    export_asciinema_cast,
+    format_live_event_line,
+    format_stats_report,
+    parse_tty_log,
+    summarize_jsonl,
+)
 from .config import load_settings
+from .honeyfs_seed import seed_honeyfs
 from .server import run_forever
 
 
@@ -30,6 +37,8 @@ honeypot:
   max_per_ip_per_minute: 30
   enable_tty_log: true
   tty_log_dir: "var/log/cowrie-x/tty"
+  enable_download_capture: true
+  download_dir: "var/lib/cowrie-x/downloads"
 
 deception:
   level: "full"          # "full" or "restricted"
@@ -55,6 +64,7 @@ anomaly:
   window_size: 100
 
 output:
+  format: "cowriex"       # "cowriex" or "cowrie" (SIEM-compatible event IDs)
   jsonl_enabled: true
   jsonl_path: "var/log/cowrie-x/events.jsonl"
   console_enabled: true
@@ -62,6 +72,21 @@ output:
   webhook_min_risk: 70
   syslog_host: ""         # Optional UDP syslog forwarder
   syslog_port: 514
+
+protocols:
+  http:
+    enabled: false
+    listen_host: "0.0.0.0"
+    port: 8081
+  dns:
+    enabled: false
+    listen_host: "0.0.0.0"
+    port: 5353
+    reply_ip: "10.0.0.4"
+  telnet:
+    enabled: false
+    listen_host: "0.0.0.0"
+    port: 2323
 """
 
 
@@ -126,6 +151,52 @@ def _cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_watch(args: argparse.Namespace) -> int:
+    path = Path(args.file)
+    if not path.exists():
+        print(f"Event log not found: {path}")
+        return 1
+    use_color = not args.no_color
+    min_risk = int(args.min_risk)
+
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    for raw in lines[-max(1, int(args.tail)) :]:
+        if not raw.strip():
+            continue
+        try:
+            ev = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        if int(ev.get("risk_score") or 0) >= min_risk:
+            print(format_live_event_line(ev, use_color=use_color), flush=True)
+
+    if args.once:
+        return 0
+
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            fh.seek(0, 2)
+            while True:
+                line = fh.readline()
+                if not line:
+                    time.sleep(0.25)
+                    continue
+                if not line.strip():
+                    continue
+                try:
+                    ev = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if int(ev.get("risk_score") or 0) >= min_risk:
+                    print(format_live_event_line(ev, use_color=use_color), flush=True)
+    except KeyboardInterrupt:
+        return 0
+
+
+def _cmd_seed_honeyfs(args: argparse.Namespace) -> int:
+    return 0 if seed_honeyfs(Path(args.output), args.profile) > 0 else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="cowrie-x",
@@ -157,6 +228,24 @@ def main(argv: list[str] | None = None) -> int:
     p_stats.add_argument("--top", type=int, default=10, help="Number of top entries per category")
     p_stats.add_argument("--json", action="store_true", help="Output raw JSON summary")
     p_stats.set_defaults(func=_cmd_stats)
+
+    p_watch = sub.add_parser("watch", help="Live-tail events.jsonl with colored threat telemetry")
+    p_watch.add_argument("file", nargs="?", default="var/log/cowrie-x/events.jsonl", help="Path to events.jsonl")
+    p_watch.add_argument("--tail", type=int, default=20, help="Show last N events on startup")
+    p_watch.add_argument("--min-risk", type=int, default=0, help="Only show events with risk_score >= N")
+    p_watch.add_argument("--no-color", action="store_true", help="Disable ANSI colors")
+    p_watch.add_argument("--once", action="store_true", help="Print recent events and exit without following")
+    p_watch.set_defaults(func=_cmd_watch)
+
+    p_seed = sub.add_parser("seed-honeyfs", help="Export the generated deceptive VFS tree to a directory")
+    p_seed.add_argument("-o", "--output", default="var/lib/cowrie-x/honeyfs", help="Output directory")
+    p_seed.add_argument(
+        "--profile",
+        default="ubuntu-22.04",
+        choices=["ubuntu-22.04", "alpine-3.18"],
+        help="OS profile for the VFS tree",
+    )
+    p_seed.set_defaults(func=_cmd_seed_honeyfs)
 
     p_ver = sub.add_parser("version", help="Print Cowrie-X version")
     p_ver.set_defaults(func=lambda _a: (print(f"cowrie-x {__version__}"), 0)[1])

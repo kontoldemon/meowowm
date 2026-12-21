@@ -101,7 +101,7 @@ class VFSAgent:
         self._llm_gate = asyncio.Semaphore(4)
         self._cache_ttl_seconds = 60.0
         self._max_cache_entries = 256
-        self._sandbox = create_sandbox()
+        self._sandbox = create_sandbox() if settings.enable_sandbox else None
         self._session_llm_calls = 0
         self._budget_logged = False
 
@@ -178,7 +178,7 @@ class VFSAgent:
             output = self._mock_response(command)
             output = self._bounded(output)
             response_mode = "templated"
-        elif self._is_complex_or_binary(command):
+        elif self._is_complex_or_binary(command) and self.settings.enable_sandbox and self._sandbox is not None:
             _, output = await self._sandbox.execute(command, self.context.cwd)
             if self._sandbox_failed(output):
                 output, response_mode = await self._generate_llm(command)

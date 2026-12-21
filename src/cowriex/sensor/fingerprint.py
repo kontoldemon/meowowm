@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -136,26 +135,6 @@ def extract_hassh(conn: asyncssh.SSHServerConnection) -> tuple[str | None, str |
         found["mac"] or ["unknown"],
         found["cmp"] or ["none"],
     )
-
-
-def extract_ja4s(conn: asyncssh.SSHServerConnection, hassh_algorithms: str | None) -> str | None:
-    """Produce a JA4S-like SSH server profile from negotiated SSH metadata."""
-
-    try:
-        import ja4plus  # noqa: F401
-    except Exception:
-        pass
-
-    try:
-        server_version = str(conn.get_extra_info("server_version", ""))
-        cipher = str(conn.get_extra_info("send_cipher", ""))
-        mac = str(conn.get_extra_info("send_mac", ""))
-        compression = str(conn.get_extra_info("send_compression", "none"))
-        seed = "|".join(["ssh", server_version, cipher, mac, compression, hassh_algorithms or ""])
-        return "ja4s_ssh_" + hashlib.sha256(seed.encode("utf-8")).hexdigest()[:24]
-    except Exception as exc:
-        logger.debug("JA4S extraction failed: %s", exc)
-        return None
 
 
 def _load_or_create_host_key_sync(path: Path) -> asyncssh.SSHKey:

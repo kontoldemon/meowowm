@@ -46,7 +46,6 @@ class DeceptionSettings(BaseModel):
 
 class FingerprintingSettings(BaseModel):
     enable_hassh: bool = True
-    enable_ja4s: bool = False
     geoip_db_path: str = ""
 
 
@@ -101,9 +100,16 @@ class DNSTrapSettings(BaseModel):
     reply_ip: str = "10.0.0.4"
 
 
+class TelnetTrapSettings(BaseModel):
+    enabled: bool = False
+    listen_host: str = "0.0.0.0"
+    port: int = 2323
+
+
 class ProtocolsSettings(BaseModel):
     http: HTTPTrapSettings = Field(default_factory=HTTPTrapSettings)
     dns: DNSTrapSettings = Field(default_factory=DNSTrapSettings)
+    telnet: TelnetTrapSettings = Field(default_factory=TelnetTrapSettings)
 
 
 class Settings(BaseModel):

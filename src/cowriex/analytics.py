@@ -184,3 +184,55 @@ def export_asciinema_cast(tty_path: str | Path, out_path: str | Path, width: int
             body = text[4:] if text.startswith("IN: ") else (text[5:] if text.startswith("OUT: ") else text)
             fh.write(json.dumps([round(rel, 3), kind, body + "\r\n"]) + "\n")
     return out
+
+
+_ANSI_RESET = "\033[0m"
+_ANSI_CYAN = "\033[36m"
+_ANSI_GREEN = "\033[32m"
+_ANSI_YELLOW = "\033[33m"
+_ANSI_MAGENTA = "\033[35m"
+_ANSI_RED = "\033[31m"
+_ANSI_DIM = "\033[2m"
+
+
+def format_live_event_line(ev: dict[str, Any], use_color: bool = True) -> str:
+    """Format a single JSONL event as a concise, optionally ANSI-colored terminal line."""
+    ev_id = str(ev.get("eventid") or "event")
+    src_ip = str(ev.get("src_ip") or "-")
+    sess = str(ev.get("session") or "-")[:12]
+    risk = int(ev.get("risk_score") or 0)
+    ttps = ev.get("mitre_techniques") or []
+    ttp_str = f" [{','.join(str(t) for t in ttps)}]" if ttps else ""
+    detail = str(
+        ev.get("input")
+        or ev.get("filename")
+        or ev.get("url")
+        or ev.get("hassh")
+        or ev.get("username")
+        or ev.get("reason")
+        or ""
+    )
+
+    if not use_color:
+        return f"[{ev_id}] src={src_ip} session={sess} risk={risk}/100{ttp_str} {detail}".rstrip()
+
+    if risk >= 70 or "honeytoken" in ev_id or "drop" in ev_id:
+        tag_col = _ANSI_RED
+    elif "file_download" in ev_id or "file_upload" in ev_id or "login.failed" in ev_id:
+        tag_col = _ANSI_YELLOW
+    elif "login.success" in ev_id:
+        tag_col = _ANSI_GREEN
+    elif "kex" in ev_id:
+        tag_col = _ANSI_MAGENTA
+    else:
+        tag_col = _ANSI_CYAN
+
+    risk_col = _ANSI_RED if risk >= 70 else (_ANSI_YELLOW if risk >= 30 else _ANSI_DIM)
+    ttp_part = f" {_ANSI_MAGENTA}[{','.join(str(t) for t in ttps)}]{_ANSI_RESET}" if ttps else ""
+    return (
+        f"{tag_col}[{ev_id:<26}]{_ANSI_RESET} "
+        f"{_ANSI_DIM}src={_ANSI_RESET}{src_ip} "
+        f"{_ANSI_DIM}sess={_ANSI_RESET}{sess} "
+        f"{risk_col}risk={risk}/100{_ANSI_RESET}"
+        f"{ttp_part} {detail}"
+    ).rstrip()

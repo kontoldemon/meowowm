@@ -13,7 +13,7 @@ import asyncssh
 from ..anomaly import CommandAnomalyDetector
 from ..config import Settings
 from ..geoip import enrich as geo_enrich
-from ..hassh import HASSHDNA, hassh_action_applies, infer_client_software
+from ..hassh import HASSHDNA, hassh_action_applies, infer_client_software, is_synthetic_hassh
 from ..outputs import EventBus
 from ..scoring import RiskScorer
 from .fingerprint import extract_hassh
@@ -94,9 +94,10 @@ class CowrieXSSHServer(asyncssh.SSHServer):
             if version:
                 self.client_version = version
             hassh_hash, algos = extract_hassh(self.conn)
-            if hassh_hash and not hassh_hash.startswith("client:") and hassh_hash != "unknown-kex":
+            if hassh_hash and not is_synthetic_hassh(hassh_hash, algos):
                 self.hassh = hassh_hash
                 self.hassh_algorithms = algos
+                self.hassh_dna.record_sighting(hassh_hash, self.src_ip)
                 intel = self.hassh_dna.lookup(hassh_hash)
                 self.hassh_threat_level = str(intel.get("threat_level", ""))
                 if self.client_version:

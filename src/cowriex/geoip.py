@@ -16,31 +16,31 @@ from typing import Any
 _geoip_reader: Any = None
 _geoip_http_cache: dict[str, tuple[float, dict[str, str]]] = {}
 _GEOIP_HTTP_TTL_SECONDS = int(os.getenv("GEOIP_HTTP_CACHE_TTL_SECONDS", "86400"))
-_GEOIP_HTTP_ENABLED = os.getenv("GEOIP_HTTP_FALLBACK", "true").lower() in {"1", "true", "yes", "on"}
+_GEOIP_HTTP_ENABLED = os.getenv("GEOIP_HTTP_FALLBACK", "false").lower() in {"1", "true", "yes", "on"}
 
 
-def _get_reader() -> Any:
+def _get_reader(db_path: str = "") -> Any:
     global _geoip_reader
     if _geoip_reader is not None:
         return _geoip_reader
     try:
         import geoip2.database
-        search_paths = [
+        search_paths = ([Path(db_path)] if db_path else []) + [
             Path("/usr/share/GeoIP/GeoLite2-City.mmdb"),
             Path("/var/lib/GeoIP/GeoLite2-City.mmdb"),
             Path(__file__).parent.parent.parent / "data" / "GeoLite2-City.mmdb",
         ]
-        for db_path in search_paths:
-            if db_path.exists():
-                _geoip_reader = geoip2.database.Reader(str(db_path))
+        for candidate in search_paths:
+            if candidate.exists():
+                _geoip_reader = geoip2.database.Reader(str(candidate))
                 return _geoip_reader
     except ImportError:
         pass
     return None
 
 
-def enrich(ip: str) -> dict[str, str]:
-    reader = _get_reader()
+def enrich(ip: str, db_path: str = "") -> dict[str, str]:
+    reader = _get_reader(db_path)
     if reader is None:
         http_data = _enrich_http(ip)
         return http_data if http_data is not None else _enrich_fallback(ip)

@@ -67,6 +67,15 @@ def fallback_hassh_from_version(client_version: str, server_version: str = "") -
     return hashlib.md5(algorithms.encode("utf-8"), usedforsecurity=False).hexdigest(), algorithms
 
 
+def is_synthetic_hassh(hassh: str | None, algorithms: str | None = None) -> bool:
+    """True when a HASSH hash or algorithm string came from a fallback rather than a real KEXINIT."""
+    if not hassh:
+        return True
+    if hassh == "unknown-kex" or hassh.startswith("client:"):
+        return True
+    return bool(algorithms) and str(algorithms).startswith(("client:", "unknown-kex"))
+
+
 def infer_client_software(version: str, hassh: str = "") -> str:
     normalized = (version or "").strip()
     lowered = normalized.lower()

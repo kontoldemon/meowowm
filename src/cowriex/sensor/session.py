@@ -56,6 +56,15 @@ class CowrieXSession(asyncssh.SSHServerSession):
         return True
 
     def exec_requested(self, command: str) -> bool:
+        if command.startswith("scp ") and self.chan is not None:
+            from asyncssh.stream import SSHServerStreamSession
+
+            self.chan.set_encoding(None)
+            scp_session = SSHServerStreamSession(None, CowrieXSFTPServer, 3, True)
+            scp_session.connection_made(self.chan)
+            if scp_session.exec_requested(command):
+                self._sftp_stream = scp_session
+                return True
         self._exec_cmd = command
         return True
 
