@@ -177,10 +177,7 @@ p:last-child {
 .brand-mark {
   width: 52px;
   height: 52px;
-  padding: 4px;
   object-fit: contain;
-  background: #FFFFFF;
-  border: 1.5px solid var(--ink);
 }
 
 .brand-name,
@@ -906,19 +903,13 @@ body.modal-open {
 .bench-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  align-items: stretch;
-}
-
-@media (min-width: 960px) {
-  .bench-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  }
+  gap: clamp(1.15rem, 2.4vw, 1.75rem);
+  align-items: start;
 }
 
 .bars {
   display: grid;
-  gap: 1.6rem;
+  gap: clamp(1.1rem, 2vw, 1.5rem);
 }
 
 .bar-row {
@@ -995,32 +986,31 @@ body.modal-open {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   background: #4A4137;
   border: 2px solid var(--on-ink);
 }
 
-@media (min-width: 960px) {
+@media (max-width: 980px) {
   .tiles {
-    height: 100%;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 .tile {
   background: var(--ink);
-  padding: 1.1rem 1.1rem 1.2rem;
+  padding: 1rem 1.1rem 1.05rem;
 }
 
 .tile-value {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   font-weight: 800;
-  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
   line-height: 1;
   letter-spacing: -0.02em;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
 }
 
 .tile-value span {
@@ -1043,7 +1033,7 @@ body.modal-open {
   color: var(--crimson-on-ink);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .bar-line {
     grid-template-columns: 4.4rem minmax(0, 1fr) 5.2rem;
     gap: 0.5rem;
@@ -1238,14 +1228,12 @@ body.modal-open {
 }
 
 .footer-stamp {
-  background: #FFFFFF;
-  padding: 0.4rem;
-  border: 2px solid #FFFFFF;
+  padding: 0;
 }
 
 .footer-stamp img {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
 }
 
 .footer-name {
@@ -1429,16 +1417,16 @@ body.modal-open {
   }
 
   .tile {
-    padding: 0.8rem 0.9rem;
+    padding: 0.7rem 0.85rem;
   }
 
   .tile-value {
-    font-size: clamp(1.45rem, 2.1vw, 1.85rem);
-    margin-bottom: 0.35rem;
+    font-size: clamp(1.35rem, 1.8vw, 1.6rem);
+    margin-bottom: 0.3rem;
   }
 
   .tile-label {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   .quick-grid {
