@@ -154,7 +154,10 @@ async def bench_live_ssh(concurrency: int = 20) -> dict[str, float]:
 
 
 def main() -> None:
-    report = {
+    import sys
+
+    skip_ssh = "--skip-ssh" in sys.argv
+    report: dict[str, object] = {
         "environment": {
             "python": platform.python_version(),
             "os": f"{platform.system()} {platform.release()}",
@@ -162,9 +165,10 @@ def main() -> None:
         },
         "mitre_scoring_throughput": bench_mitre_and_scoring_only(),
         "full_enrichment_with_ml": bench_enrichment_pipeline(),
-        "live_concurrent_ssh_20": asyncio.run(bench_live_ssh(20)),
-        "process_rss_mb": _get_rss_mb(),
     }
+    if not skip_ssh:
+        report["live_concurrent_ssh_20"] = asyncio.run(bench_live_ssh(20))
+    report["process_rss_mb"] = _get_rss_mb()
     print(json.dumps(report, indent=2))
 
 

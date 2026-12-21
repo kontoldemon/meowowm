@@ -62,6 +62,7 @@ async def start_server(settings: Settings) -> tuple[asyncssh.SSHAcceptor, EventB
         server_host_keys=[str(host_key)],
         server_version=banner,
         gss_host=None,
+        backlog=256,
     )
     logger.info(
         "Cowrie-X SSH honeypot listening on %s:%d (banner=%s, jsonl=%s)",

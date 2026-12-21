@@ -43,6 +43,7 @@ class EventBus:
         if settings.jsonl_enabled:
             self._jsonl_path.parent.mkdir(parents=True, exist_ok=True)
         self._http: httpx.AsyncClient | None = None
+        self._write_lock = asyncio.Lock()
         self._syslog_sock: socket.socket | None = None
         if settings.syslog_host:
             self._syslog_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -63,7 +64,8 @@ class EventBus:
         line = json.dumps(payload, ensure_ascii=False, default=str)
 
         if self.settings.jsonl_enabled:
-            await asyncio.to_thread(self._append_jsonl, line)
+            async with self._write_lock:
+                await asyncio.to_thread(self._append_jsonl, line)
 
         if self.settings.console_enabled:
             logger.info(

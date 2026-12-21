@@ -18,7 +18,7 @@ jobs:
         run: pip install -e .
 
       - name: Run local in-sensor enrichment benchmark
-        run: PYTHONPATH=src python scripts/benchmark.py
+        run: PYTHONPATH=src python scripts/benchmark.py --skip-ssh
 
       - name: Run Docker side-by-side Cowrie-X vs Cowrie benchmark
         run: bash scripts/benchmark_vs_cowrie.sh

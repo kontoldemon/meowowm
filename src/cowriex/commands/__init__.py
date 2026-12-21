@@ -120,6 +120,23 @@ class CommandAdapter:
         cmd_obj.start()
         return self.flush()
 
+    def _dispatch_line(self, raw: bytes | str) -> None:
+        """Support nested sub-commands invoked by sudo / sh -c / bash -c."""
+        import shlex
+
+        from .base import commands as registry
+
+        line = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else str(raw)
+        parts = shlex.split(line)
+        if not parts:
+            return
+        handler_cls = registry.get(parts[0])
+        if handler_cls is None:
+            self.write(f"bash: {parts[0]}: command not found\n")
+            return
+        cmd_obj = handler_cls(self, *parts[1:])
+        cmd_obj.start()
+
 
 # Re-export for convenience
 __all__ = ["Command", "CommandAdapter"]

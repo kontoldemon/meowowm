@@ -203,9 +203,8 @@ def test_cli_watch_once_and_min_risk(tmp_path: Path, capsys) -> None:
     assert "cowriex.session.connect" not in out
 
 
-def test_vfs_agent_redaction_and_extra_commands(tmp_path: Path) -> None:
-    import asyncio
-
+@pytest.mark.asyncio
+async def test_vfs_agent_redaction_and_extra_commands(tmp_path: Path) -> None:
     from cowriex.config import LLMSettings
     from cowriex.geoip import enrich as geo_enrich
     from cowriex.vfs_agent import VFSAgent, VFSContext, redact_secrets
@@ -219,8 +218,11 @@ def test_vfs_agent_redaction_and_extra_commands(tmp_path: Path) -> None:
         LLMSettings(),
         VFSContext(hostname="prod-node-01", os_version="Ubuntu 24.04.1 LTS", username="root", cwd="/root"),
     )
-    out = asyncio.run(agent.run_command("uname -a"))
-    assert "Linux" in out
+    try:
+        out = await agent.run_command("uname -a")
+        assert "Linux" in out
+    finally:
+        await agent.close()
 
     # GeoIP safe fallback for private IPs when DB is missing
     assert geo_enrich("127.0.0.1", str(tmp_path / "nonexistent.mmdb"))["country_code"] == "PV"
@@ -232,9 +234,8 @@ def test_vfs_agent_redaction_and_extra_commands(tmp_path: Path) -> None:
         assert isinstance(adapter.run(cmd), str)
 
 
-def test_live_scp_upload_quarantine(tmp_path: Path) -> None:
-    import asyncio
-
+@pytest.mark.asyncio
+async def test_live_scp_upload_quarantine(tmp_path: Path) -> None:
     import asyncssh
 
     from cowriex.config import Settings
@@ -282,7 +283,7 @@ def test_live_scp_upload_quarantine(tmp_path: Path) -> None:
         assert "miner.sh" in uploads[0]["filename"]
         assert Path(uploads[0]["outfile"]).exists()
 
-    asyncio.run(_run())
+    await _run()
 
 
 def test_init_config_template_covers_new_settings(tmp_path: Path) -> None:

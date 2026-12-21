@@ -61,6 +61,9 @@ class _CapturedUploadFile:
     def setstat(self, attrs: asyncssh.SFTPAttrs) -> None:
         return None
 
+    def flush(self) -> None:
+        return None
+
     def close(self) -> None:
         if self._closed:
             return
@@ -140,6 +143,9 @@ class CowrieXSFTPServer(asyncssh.SFTPServer):
     def lstat(self, path: bytes) -> asyncssh.SFTPAttrs:
         return self.stat(path)
 
+    def fstat(self, file_obj: Any) -> asyncssh.SFTPAttrs:
+        return file_obj.stat()
+
     def realpath(self, path: bytes) -> bytes:
         p = self._decode(path)
         if p in ("", ".", "/root/."):
@@ -191,4 +197,7 @@ class _ReadOnlyVirtualFile:
         )
 
     def close(self) -> None:
+        return None
+
+    def flush(self) -> None:
         return None
