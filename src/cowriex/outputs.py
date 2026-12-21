@@ -89,8 +89,30 @@ class EventBus:
             await self._send_webhook(payload)
 
     def _append_jsonl(self, line: str) -> None:
+        payload = (line + "\n").encode("utf-8")
+        max_bytes = int(self.settings.jsonl_max_bytes)
+        if max_bytes > 0:
+            try:
+                if self._jsonl_path.exists() and self._jsonl_path.stat().st_size + len(payload) > max_bytes:
+                    self._rotate_jsonl()
+            except OSError as exc:
+                logger.debug("JSONL rotation check failed: %s", exc)
         with self._jsonl_path.open("a", encoding="utf-8") as fh:
             fh.write(line + "\n")
+
+    def _rotate_jsonl(self) -> None:
+        backups = max(0, int(self.settings.jsonl_backup_count))
+        if backups == 0:
+            self._jsonl_path.unlink(missing_ok=True)
+            return
+        oldest = self._jsonl_path.with_name(f"{self._jsonl_path.name}.{backups}")
+        if oldest.exists():
+            oldest.unlink()
+        for idx in range(backups - 1, 0, -1):
+            src = self._jsonl_path.with_name(f"{self._jsonl_path.name}.{idx}")
+            if src.exists():
+                src.replace(self._jsonl_path.with_name(f"{self._jsonl_path.name}.{idx + 1}"))
+        self._jsonl_path.replace(self._jsonl_path.with_name(f"{self._jsonl_path.name}.1"))
 
     async def _send_webhook(self, payload: dict[str, Any]) -> None:
         try:

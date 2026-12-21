@@ -55,7 +55,7 @@ _SECRET_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         "[REDACTED_PRIVATE_KEY]",
     ),
     (re.compile(r"(?i)(--password[= ]+)([^\s'\"]+)"), r"\1[REDACTED]"),
-    (re.compile(r"(?i)(\s-p)(['\"]?)([^\s'\"]{6,})\2"), r"\1\2[REDACTED]\2"),
+    (re.compile(r"(?i)(\s-p\s*)(['\"]?)([^\s'\"]{6,})\2"), r"\1\2[REDACTED]\2"),
 ]
 
 

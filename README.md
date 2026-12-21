@@ -107,7 +107,7 @@ cowrie-x run
 Out of the box, Cowrie-X:
 1. Auto-generates an Ed25519 SSH host key at `var/lib/cowrie-x/ssh_host_ed25519_key`.
 2. Listens on `0.0.0.0:2222` (SSH + SFTP) with zero external databases required.
-3. Writes structured JSONL logs to `var/log/cowrie-x/events.jsonl`, TTY recordings to `var/log/cowrie-x/tty/`, and quarantined SFTP uploads to `var/lib/cowrie-x/downloads/<sha256>`.
+3. Writes structured JSONL logs to `var/log/cowrie-x/events.jsonl` (rotating at 50 MB and keeping 3 backups by default), TTY recordings to `var/log/cowrie-x/tty/`, and quarantined SFTP uploads to `var/lib/cowrie-x/downloads/<sha256>`.
 
 ### Optional Protocol Traps
 
@@ -206,7 +206,7 @@ Set `output.format: "cowrie"` in `configs/cowrie-x.yaml` for drop-in compatibili
 
 ```bash
 pip install -e ".[dev]"
-pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=78
+pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=90
 ruff check src tests
 bandit -q -r src/cowriex -lll
 ```

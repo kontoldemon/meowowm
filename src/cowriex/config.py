@@ -80,6 +80,8 @@ class OutputSettings(BaseModel):
     format: str = "cowriex"  # "cowriex" or "cowrie" (SIEM-compatible event IDs)
     jsonl_enabled: bool = True
     jsonl_path: str = "var/log/cowrie-x/events.jsonl"
+    jsonl_max_bytes: int = 50_000_000
+    jsonl_backup_count: int = 3
     console_enabled: bool = True
     webhook_url: str = ""
     webhook_min_risk: int = 70

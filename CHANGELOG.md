@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0 - 2026-12-21
+
+- Added JSONL log rotation with `output.jsonl_max_bytes` (default 50 MB) and `output.jsonl_backup_count` (default 3); rotation is serialized with the existing write lock and keeps backups as `events.jsonl.1` ... `.N`.
+- Raised test coverage from 81% to 96% (103 tests) with real MaxMind `.mmdb` fixture lookups, VFS agent budget/cache/provider paths, sandbox Docker/gVisor/SDK success, timeout and error branches, full Telnet session/rate-limit/error flows, HTTP/DNS trap edge cases, CLI watch/replay/stats paths, and command handler coverage. CI coverage gate is now 90%.
+- Fixed secret redaction for `-p <value>` flags when a space separates the flag and value.
+- Fixed stale `cowriex-main` VFS search paths to `/var/lib/cowrie-x/fs.pickle` and `/var/lib/cowrie-x/honeyfs` (plus the package `honeyfs` directory).
+- Packaging: renamed author credit to "Cowrie-X contributors", added PyPI project URLs and classifiers, included `geoip2` in the dev extra for the real `.mmdb` test fixture, and added a manual PyPI trusted-publishing workflow (`.github/workflows/publish.yml`).
+
 ## v0.4.0 — 2026-12-21
 
 - Added SCP upload quarantine and `cowrie-x watch` live event tail.

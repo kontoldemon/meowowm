@@ -169,14 +169,14 @@ p:last-child {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
   text-decoration: none;
-  min-height: 48px;
+  min-height: 44px;
 }
 
 .brand-mark {
-  width: 52px;
-  height: 52px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
 }
 
@@ -189,7 +189,7 @@ p:last-child {
 }
 
 .brand-name {
-  font-size: 1.7rem;
+  font-size: 1.35rem;
 }
 
 .brand-name i,
@@ -1141,7 +1141,7 @@ body.modal-open {
 }
 
 .bar-track {
-  height: 20px;
+  height: 12px;
   background: #2B251F;
 }
 
@@ -1751,7 +1751,7 @@ body.modal-open {
   }
 
   .bar-track {
-    height: 16px;
+    height: 10px;
   }
 
   .bar-line {

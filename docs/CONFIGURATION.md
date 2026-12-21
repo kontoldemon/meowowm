@@ -61,6 +61,8 @@ Leave `api_key` blank to run 100% locally with zero API calls.
 | `output.format` | `"cowriex"` | `"cowriex"` or `"cowrie"` (drop-in SIEM compatibility) |
 | `output.jsonl_enabled` | `true` | Append structured JSONL events to disk |
 | `output.jsonl_path` | `"var/log/cowrie-x/events.jsonl"` | Output JSONL log path |
+| `output.jsonl_max_bytes` | `50000000` | Rotate JSONL before a write would exceed this size (0 disables rotation) |
+| `output.jsonl_backup_count` | `3` | Number of rotated backups kept as `events.jsonl.1` ... `.N` (0 keeps no backups) |
 | `output.webhook_url` | `""` | Optional Slack/Discord/SOAR webhook for high-risk events |
 | `output.webhook_min_risk` | `70` | Minimum risk score (0-100) to dispatch webhook |
 | `output.syslog_host` | `""` | Optional UDP syslog forwarder host |

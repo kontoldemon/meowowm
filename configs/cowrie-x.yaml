@@ -42,6 +42,8 @@ output:
   format: "cowriex"       # "cowriex" or "cowrie" (SIEM-compatible event IDs)
   jsonl_enabled: true
   jsonl_path: "var/log/cowrie-x/events.jsonl"
+  jsonl_max_bytes: 50000000   # rotate above this size (0 disables)
+  jsonl_backup_count: 3
   console_enabled: true
   webhook_url: ""
   webhook_min_risk: 70

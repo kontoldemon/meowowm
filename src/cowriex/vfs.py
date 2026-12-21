@@ -247,7 +247,7 @@ class VirtualFileSystem:
     def build_default(cls, os_profile_name: str = "ubuntu-22.04") -> VirtualFileSystem:
         # Try Cowrie-X pickle file
         for candidate in [
-            Path(__file__).parent / "cowriex-main" / "var" / "lib" / "cowriex" / "fs.pickle",
+            Path("/var/lib/cowrie-x/fs.pickle"),
             Path("/var/lib/cowriex/fs.pickle"),
         ]:
             if candidate.exists():
@@ -257,7 +257,8 @@ class VirtualFileSystem:
 
         # Try honeyfs directory
         for candidate in [
-            Path(__file__).parent / "cowriex-main" / "honeyfs",
+            Path("/var/lib/cowrie-x/honeyfs"),
+            Path(__file__).parent / "honeyfs",
         ]:
             if candidate.is_dir():
                 vfs = cls.from_honeyfs(str(candidate), os_profile_name)
