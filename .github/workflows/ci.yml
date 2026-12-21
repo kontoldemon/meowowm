@@ -33,4 +33,4 @@ jobs:
         run: bandit -q -r src/cowriex -lll
 
       - name: Run pytest suite
-        run: pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=90
+        run: pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=95

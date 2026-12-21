@@ -206,7 +206,7 @@ Set `output.format: "cowrie"` in `configs/cowrie-x.yaml` for drop-in compatibili
 
 ```bash
 pip install -e ".[dev]"
-pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=90
+pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=95
 ruff check src tests
 bandit -q -r src/cowriex -lll
 ```

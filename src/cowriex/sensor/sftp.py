@@ -148,7 +148,7 @@ class CowrieXSFTPServer(asyncssh.SFTPServer):
 
     def realpath(self, path: bytes) -> bytes:
         p = self._decode(path)
-        if p in ("", ".", "/root/."):
+        if p in ("/root/", "/root/."):
             return b"/root"
         return p.encode("utf-8")
 

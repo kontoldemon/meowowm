@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.1 - 2026-12-21
+
+- Reached 100% statement coverage (115 tests) with sensor edge tests for fingerprint/HASSH fallbacks, host-key creation/loading, SFTP upload quarantine and virtual file branches, SSH session input handling, SSH server auth/GeoIP error paths, and HTTP/Telnet error branches. CI coverage gate is now 95%.
+- Refactored the HTTP trap request handler into a testable module-level `_handle_client` function.
+- Fixed SFTP `realpath("")` returning `/root/` instead of `/root`.
+
 ## v0.5.0 - 2026-12-21
 
 - Added JSONL log rotation with `output.jsonl_max_bytes` (default 50 MB) and `output.jsonl_backup_count` (default 3); rotation is serialized with the existing write lock and keeps backups as `events.jsonl.1` ... `.N`.
