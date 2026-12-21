@@ -1,0 +1,24 @@
+name: Head-to-Head Benchmark vs Cowrie
+
+on:
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install benchmark client dependencies
+        run: pip install -e .
+
+      - name: Run local in-sensor enrichment benchmark
+        run: PYTHONPATH=src python scripts/benchmark.py
+
+      - name: Run Docker side-by-side Cowrie-X vs Cowrie benchmark
+        run: bash scripts/benchmark_vs_cowrie.sh

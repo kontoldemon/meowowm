@@ -129,6 +129,7 @@ def _apply_env_overrides(data: dict[str, Any]) -> dict[str, Any]:
         ("COWRIEX_SSH_BANNER", ("honeypot", "ssh_banner"), str),
         ("COWRIEX_HOSTNAME", ("honeypot", "hostname"), str),
         ("COWRIEX_AUTH_ACCEPT_AFTER", ("honeypot", "auth_accept_after"), int),
+        ("COWRIEX_MAX_PER_IP", ("honeypot", "max_per_ip_per_minute"), int),
         ("COWRIEX_DECEPTION_LEVEL", ("deception", "level"), str),
         ("COWRIEX_HASSH_ACTION", ("deception", "hassh_action"), str),
         ("COWRIEX_GEOIP_DB", ("fingerprinting", "geoip_db_path"), str),
