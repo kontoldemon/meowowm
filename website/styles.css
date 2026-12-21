@@ -1313,7 +1313,6 @@ body.modal-open {
   color: var(--ink-2);
   font-size: 0.9rem;
   line-height: 1.5;
-  max-width: 40rem;
 }
 
 .doc-link {
