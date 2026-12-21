@@ -16,7 +16,8 @@
   --font-display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
   --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: "DM Mono", Consolas, "Courier New", monospace;
-  --wrap: 1160px;
+  --wrap: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --border: 2px solid var(--ink);
 }
 
@@ -93,7 +94,7 @@ p:last-child {
 }
 
 .wrap {
-  width: min(100% - 2.5rem, var(--wrap));
+  width: min(calc(100% - 2 * var(--gutter)), var(--wrap));
   margin-inline: auto;
 }
 
@@ -307,7 +308,7 @@ p:last-child {
   }
 
   .hero-grid {
-    grid-template-columns: 1.08fr 0.92fr;
+    grid-template-columns: 1.06fr 0.94fr;
   }
 }
 
@@ -319,7 +320,7 @@ p:last-child {
 }
 
 .hero h1 {
-  font-size: clamp(2.35rem, min(4.3vw, 7.2vh), 3.8rem);
+  font-size: clamp(2.4rem, min(4.3vw, 7.2vh), 4.2rem);
   line-height: 1;
   margin-bottom: 1.1rem;
 }
@@ -465,7 +466,7 @@ p:last-child {
 }
 
 .section-head {
-  max-width: 46rem;
+  max-width: 50rem;
   margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
 }
 
@@ -523,7 +524,7 @@ p:last-child {
 
 @media (min-width: 900px) {
   .feature {
-    grid-template-columns: 0.92fr 1.08fr;
+    grid-template-columns: 0.95fr 1.05fr;
   }
 
   .feature--flip .feature-copy {
@@ -799,6 +800,13 @@ p:last-child {
 
 @media (min-width: 940px) {
   .quick-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: start;
+  }
+}
+
+@media (min-width: 940px) {
+  .quick-grid {
     grid-template-columns: 1.15fr 0.85fr;
     align-items: start;
   }
@@ -874,7 +882,7 @@ p:last-child {
 
 .docs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 0.85rem;
 }
 
