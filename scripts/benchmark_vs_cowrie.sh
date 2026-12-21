@@ -106,9 +106,13 @@ async def run_sequential(name: str, host: str, n: int = 40) -> dict:
         "p99_ms": round(lats[-1], 2),
     }
 
-async def run_concurrent(name: str, host: str, n: int = 15) -> dict:
+async def run_concurrent(name: str, host: str, n: int = 12) -> dict:
+    sem = asyncio.Semaphore(12)
+    async def _guarded():
+        async with sem:
+            return await one_session(host)
     t0 = time.perf_counter()
-    lats = sorted(await asyncio.gather(*(one_session(host) for _ in range(n))))
+    lats = sorted(await asyncio.gather(*(_guarded() for _ in range(n))))
     elapsed = time.perf_counter() - t0
     return {
         "name": name,
@@ -120,12 +124,14 @@ async def run_concurrent(name: str, host: str, n: int = 15) -> dict:
     }
 
 async def main():
-    results = {
-        "seq_cowriex": await run_sequential("cowrie-x", CX_IP, 40),
-        "seq_cowrie": await run_sequential("cowrie", CW_IP, 40),
-        "conc_cowriex": await run_concurrent("cowrie-x", CX_IP, 15),
-        "conc_cowrie": await run_concurrent("cowrie", CW_IP, 15),
-    }
+    results = {}
+    for key, fn in (
+        ("seq_cowriex", lambda: run_sequential("cowrie-x", CX_IP, 40)),
+        ("seq_cowrie", lambda: run_sequential("cowrie", CW_IP, 40)),
+        ("conc_cowriex", lambda: run_concurrent("cowrie-x", CX_IP, 12)),
+        ("conc_cowrie", lambda: run_concurrent("cowrie", CW_IP, 12)),
+    ):
+        results[key] = await fn()
     print("SSH_RESULTS_JSON=" + json.dumps(results, indent=2))
 
 asyncio.run(main())

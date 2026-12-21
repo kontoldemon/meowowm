@@ -6,6 +6,7 @@ Uses IsolationForest for unsupervised anomaly detection on attacker commands.
 from __future__ import annotations
 
 import json
+import threading
 from collections import deque
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,7 @@ class CommandAnomalyDetector:
         self._feature_names: list[str] = list(extract_features("test").keys())
         self._model_ready = False
         self._total_commands = 0
+        self._lock = threading.Lock()
 
         # Restore counters/feature names from the last run. The IsolationForest
         # itself is retrained lazily from the recent window once >= 10 commands arrive.
@@ -88,6 +90,10 @@ class CommandAnomalyDetector:
 
     def score(self, command: str) -> dict[str, Any]:
         """Score a command for anomalousness. Returns risk dict."""
+        with self._lock:
+            return self._score_locked(command)
+
+    def _score_locked(self, command: str) -> dict[str, Any]:
         self._total_commands += 1
         self._recent_commands.append(command)
         if self._state_path is not None and self._total_commands % 10 == 0:
