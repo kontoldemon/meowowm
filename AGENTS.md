@@ -53,6 +53,8 @@ cowrie-x/
 ├── assets/                     # cowrie-x-banner.png, cowrie-x-logo.png, cowrie-x-demo.gif
 ├── docs/                       # INSTALLATION.md, CONFIGURATION.md, BENCHMARKS.md
 ├── scripts/                    # benchmark.py, benchmark_vs_cowrie.sh (needs Docker + Cowrie; untested locally)
+├── website/                    # Static project site (index.html, styles.css, main.js, assets/) deployed to GitHub Pages
+│                               # via .github/workflows/pages.yml -> https://kontoldemon.github.io/meowowm/
 ├── src/cowriex/
 │   ├── __init__.py             # __version__ = "0.3.0"
 │   ├── config.py               # Pydantic settings: honeypot, deception, fingerprinting, llm, anomaly, output, protocols + env overrides

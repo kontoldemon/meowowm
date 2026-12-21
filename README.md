@@ -9,9 +9,11 @@
   <img src="https://img.shields.io/badge/SIEM-Wazuh%20%7C%20ELK%20%7C%20Splunk-6366F1?style=for-the-badge" alt="SIEM Ready" />
   <a href="https://github.com/kontoldemon/meowowm/actions/workflows/ci.yml"><img src="https://github.com/kontoldemon/meowowm/actions/workflows/ci.yml/badge.svg?branch=main" alt="Cowrie-X CI" /></a>
   <a href="https://github.com/kontoldemon/meowowm/actions/workflows/benchmark.yml"><img src="https://github.com/kontoldemon/meowowm/actions/workflows/benchmark.yml/badge.svg?branch=main" alt="Head-to-Head Benchmark vs Cowrie" /></a>
+  <a href="https://kontoldemon.github.io/meowowm/"><img src="https://img.shields.io/badge/website-live-B31E24?style=for-the-badge" alt="Website" /></a>
 </p>
 
 <p align="center">
+  <a href="https://kontoldemon.github.io/meowowm/">Website</a> &bull;
   <a href="#live-demo">Live Demo</a> &bull;
   <a href="#cowrie-x-vs-classic-cowrie">Cowrie-X vs. Cowrie</a> &bull;
   <a href="#measured-performance">Benchmarks</a> &bull;
