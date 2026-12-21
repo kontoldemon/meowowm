@@ -163,6 +163,11 @@ bandit -q -r src/cowriex -lll
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidelines and responsible disclosure.
 
+## Disclaimer
+
+- **Independent Project:** Cowrie-X is an independent, clean-room Python honeypot inspired by the interaction concepts of Cowrie. It is not affiliated with, endorsed by, or derived from the upstream Cowrie project; all trademarks belong to their respective owners.
+- **Defensive Use Only:** Cowrie-X is built strictly for authorized defensive security monitoring, threat intelligence research, and isolated lab/DMZ deployments. Deploy only on infrastructure you own or have explicit permission to monitor.
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).
