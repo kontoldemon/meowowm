@@ -1,6 +1,6 @@
 # Cowrie-X: Agent Context & Development Handoff
 
-Last updated: 2026-12-21. Verified against the latest pushed commit `b30bc09` (docs polish on top of v0.4.0 `4115387`; CI green) plus the uncommitted changes listed in §7. Read this first, then run `git log --oneline -5` and `git status --short` before trusting any status claim below.
+Last updated: 2026-12-21. Verified against commit `8adc209` (after v0.4.0 `4115387`) plus the uncommitted strict-testing config listed in §7. Read this first, then run `git log --oneline -5` and `git status --short` before trusting any status claim below.
 
 ## 1. Project Identity & Vision
 
@@ -21,10 +21,11 @@ Last updated: 2026-12-21. Verified against the latest pushed commit `b30bc09` (d
 
 ## 3. Verified Status (snapshot)
 
-- **Git:** repo initialized, branch `main` tracking `origin/main` (`https://github.com/kontoldemon/meowowm.git`), latest pushed commit `a39abea` (docs/benchmarks) on top of `4115387` (v0.4.0). History: `e209cfd` v0.1.0, `d77c1b8` v0.2.0, `6ac3988` v0.3.0, asset restyles, `4115387` v0.4.0 (SCP quarantine, `cowrie-x watch`, Telnet trap), `a39abea` (INSTALLATION/CONFIGURATION/BENCHMARKS docs + `scripts/benchmark*`). Uncommitted work is listed in §7.
-- **CI:** `.github/workflows/ci.yml` runs Python 3.11/3.12/3.13: `ruff check src tests`, `bandit -q -r src/cowriex -lll` (high severity only), `pytest -v --timeout=20 --cov=cowriex --cov-report=term-missing --cov-fail-under=60`. **CI is green on `4115387`.** An earlier push failed because ruff 0.17 expanded default rules; `pyproject.toml` now pins `[tool.ruff.lint] select = ["E4", "E7", "E9", "F"]` so CI stays stable across ruff versions. `.github/workflows/release-docker.yml` builds multi-arch GHCR images on `v*` tags (untested).
+- **Git:** repo initialized, branch `main` tracking `origin/main` (`https://github.com/kontoldemon/meowowm.git`), latest local commit `8adc209` (perf; after `408798c` fixes, `e3ae025` benchmark workflow, `4f92c9a` auth/trap/command work) on top of `4115387` (v0.4.0). History: `e209cfd` v0.1.0, `d77c1b8` v0.2.0, `6ac3988` v0.3.0, asset restyles, `4115387` v0.4.0 (SCP quarantine, `cowrie-x watch`, Telnet trap), docs/benchmark commits, `4f92c9a`, `408798c`, `8adc209`. Uncommitted work is listed in §7.
+- **CI:** `.github/workflows/ci.yml` runs Python 3.11/3.12/3.13: `ruff check src tests`, `bandit -q -r src/cowriex -lll` (high severity only), `pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=78` (strict pytest settings come from `pyproject.toml`). **CI was last green on `b30bc09`; commits after that (`4f92c9a`..`8adc209`) are not pushed yet.** An earlier push failed because ruff 0.17 expanded default rules; `pyproject.toml` now pins `[tool.ruff.lint] select = ["E4", "E7", "E9", "F"]` so CI stays stable across ruff versions. `.github/workflows/release-docker.yml` builds multi-arch GHCR images on `v*` tags (untested).
 - **Local environment:** Windows, Python 3.13.0, ruff 0.17.8, bandit 1.9.4. No Docker CLI locally, so `Dockerfile`, `docker-compose.yml`, and the GHCR release workflow are unverified here.
-- **Tests:** 47 tests (9 in `tests/test_cowriex_core.py`, 23 in `tests/test_cowriex_modules.py`, 15 in `tests/test_cowriex_integration.py`), **47 passed** locally (`$env:PYTHONPATH="src"; python -m pytest -q`, ~21 s). Coverage is **73%** locally (`pytest --cov=cowriex`, 72.66%); CI enforces `--cov-fail-under=60`. Tests cover live interactive shell, live HASSH drop mode, keyboard-interactive + public-key auth capture, real LLM HTTP call (OpenAI-compatible via fake server, Gemini + litellm via fakes), webhook/syslog output, GeoIP reader branch, Telnet/HTTP/DNS traps (body/UA, qtype/AAAA, rate limits), all traps through `run_forever`, fingerprint extraction paths, MITRE pattern coverage, anomaly training/recovery, and sandbox runtimes.
+- **Tests:** 53 tests (9 in `tests/test_cowriex_core.py`, 25 in `tests/test_cowriex_modules.py`, 15 in `tests/test_cowriex_integration.py`, 4 in `tests/test_cowriex_coverage.py`), **53 passed** locally (`$env:PYTHONPATH="src"; python -m pytest -q`, ~16-19 s). Coverage is **81%** locally (`pytest --cov=cowriex`, 80.84%); CI enforces `--cov-fail-under=78`.
+- **Strict pytest config:** `pyproject.toml` sets `addopts = "-ra --strict-config --strict-markers --timeout=20"`, `xfail_strict = true`, `filterwarnings = ["error"]` (warnings fail tests), plus `[tool.coverage.run] source = ["cowriex"]` / `show_missing = true`. CI command: `pytest -v --cov=cowriex --cov-report=term-missing --cov-fail-under=78`. Tests cover live interactive shell, live HASSH drop mode, keyboard-interactive + public-key auth capture, real LLM HTTP call (OpenAI-compatible via fake server, Gemini + litellm via fakes), webhook/syslog output, GeoIP reader branch, Telnet/HTTP/DNS traps (body/UA, qtype/AAAA, rate limits), all traps through `run_forever`, fingerprint extraction paths, MITRE pattern coverage, anomaly training/recovery, and sandbox runtimes.
 - **Works today:** server startup/host-key generation, password + keyboard-interactive auth pacing, public-key SHA256 fingerprint capture, exec-mode E2E smoke through the real command registry, SFTP/SCP upload quarantine, opt-in Telnet/HTTP/DNS traps, JSONL/console/syslog/webhook output, Cowrie-compat event mapping, `watch` / `stats` / `replay --timed` / `--asciinema` / `seed-honeyfs`, persona profiles, risk scorer, anomaly persistence, MITRE/HASSH lookup tables.
 
 ## 4. Architecture & File Map
@@ -82,7 +83,8 @@ cowrie-x/
 │       └── tty.py              # TTYLogger (tty.log/tty.raw, 1 MB cap) + detect_fuzz(data, src_ip)
 └── tests/
     ├── test_cowriex_core.py        # 9 unit + live AsyncSSH/SFTP/trap tests
-    ├── test_cowriex_modules.py     # 23 tests: VFS, all command aliases, fingerprint, HASSH, MITRE, anomaly, sandbox, VFS agent, CLI
+    ├── test_cowriex_coverage.py    # 4 module coverage tests (commands smoke, fingerprint, sandbox, SFTP)
+    ├── test_cowriex_modules.py     # 25 tests: VFS, all command aliases, filters, fingerprint, HASSH, MITRE, anomaly, sandbox, VFS agent, CLI
     └── test_cowriex_integration.py # 15 tests: live shell/drop/pubkey/kbdint, LLM HTTP, webhook/syslog, GeoIP, Telnet/HTTP/DNS, run_forever traps
 ```
 
@@ -117,21 +119,22 @@ Fixed and pushed through `4115387` (v0.4.0):
 - **Docs/config sync:** `cowrie-x init-config` template includes download, `output.format`, and `protocols.*` keys; sample JSONL matches real event shape; README comparison table/traps table are accurate.
 - **CLI/features:** `cowrie-x seed-honeyfs`, `cowrie-x watch` live tail, SFTP + SCP upload quarantine (SHA256).
 - **Telnet trap:** opt-in `protocols.telnet` (port 2323) with login prompt, registry/VFSAgent shell, honeytoken checks, `protocol: "telnet"` events; wired into `run_forever` and tested.
-- **Test/CI foundation:** `pytest-cov` dev extra, CI coverage gate 60%, explicit `[tool.ruff.lint] select = ["E4","E7","E9","F"]` (ruff 0.17 changed defaults and broke an earlier push), CI green on 3.11-3.13.
+- **Test/CI foundation:** `pytest-cov` dev extra, explicit `[tool.ruff.lint] select = ["E4","E7","E9","F"]` (ruff 0.17 changed defaults and broke an earlier push); coverage gate is now **78%** with strict pytest settings (`--strict-config --strict-markers --timeout=20`, `xfail_strict`, `filterwarnings = ["error"]`).
 
-Uncommitted on top of `4115387`:
+Shipped in `4f92c9a` (plus `408798c` / `8adc209` from the parallel session):
 
 - **Auth intel:** `CowrieXSSHServer.validate_public_key` logs `key_type` + SHA256 `key_fingerprint` on `cowriex.login.failed`; keyboard-interactive auth is now supported (`kbdint_auth_supported` / `get_kbdint_challenge` / `validate_kbdint_response`) and shares pacing with password auth. All login events carry `method` (`password` | `keyboard-interactive` | `publickey`). Tested live with AsyncSSH client keys and kbdint.
 - **HTTP trap:** proper header-then-body request parsing, logs `user_agent` + `body` (1 KB cap), per-IP limiter (120 req/min, HTTP 429 on excess).
 - **DNS trap:** parses/logs `qtype` + `qtype_name`, answers only A queries with `reply_ip` (other qtypes get NOERROR/0 answers), per-IP limiter (200 queries/min); DNS trap covered through `run_forever`.
 - **Shell command realism:** `head`/`tail`/`wc` (in `commands/base.py`) now accept real file arguments through the VFS (plus `-n`/`-l`/`-w`/`-c` flags, stdin fallback, missing-file errors) instead of failing without stdin.
-- **Tests:** 47 total, local coverage **73%** (72.66%); added a smoke test over all 189 registered command aliases and 21 common flag/argument samples.
+- **Concurrency fix:** `EventBus` now serializes JSONL appends with an `asyncio.Lock` (strict `-W error` exposed interleaved/partial-line races from concurrent emits).
+- **Tests:** 53 total, local coverage **81%** (80.84%); added a smoke test over all 189 registered command aliases, 21 flag/argument samples, stdin filter tests (`grep`/`cut`/`tr`/`sed`/`sort`/`uniq`/`awk`), and MITRE auth/event scorer tests. Two sync tests that called `asyncio.run()` were converted to async tests (they leaked an unclosed Windows Proactor event loop under `filterwarnings = ["error"]`).
 
 Remaining open issues:
 
 1. **Author decision before publishing:** `pyproject.toml`/`LICENSE` still credit `Radzi bin Zamri` (README/CONTRIBUTING already point to `https://github.com/kontoldemon/meowowm.git`).
 2. **SFTP relies on AsyncSSH internals** (`SSHServerStreamSession(None, CowrieXSFTPServer, 3, False)`, `conn._owner`); keep the live SFTP test green on each Python/AsyncSSH matrix entry.
-3. **Coverage / test gaps:** coverage is 73% against the 90% target (weakest: `mitre.py` 54%, `commands/base.py` 55%, every other module is 60%+). No test uses a real MaxMind `.mmdb` (fake reader only); SFTP/SCP edge cases, Docker/gVisor success paths, and Telnet rate-limit/timeout branches are untested. Raise the CI gate toward 90%.
+3. **Coverage / test gaps:** coverage is 81% against the 90% target (weakest: `honeyfs_seed.py` 60%, `geoip.py` 64%, `cli.py` 66%). No test uses a real MaxMind `.mmdb` (fake reader only); SFTP/SCP edge cases, Docker/gVisor success paths, and Telnet rate-limit/timeout branches are untested. Raise the CI gate toward 90%.
 4. **Release workflow untested:** `.github/workflows/release-docker.yml` expects a `v*` tag and GHCR permissions; nothing has run it yet, and the image contains base deps only (no `[llm]`/`[geoip]` extras).
 5. **Local-only / legacy paths:** Docker is unavailable on this machine, so `Dockerfile`/`docker-compose.yml` are unverified. `vfs.build_default` still probes the stale `src/cowriex/cowriex-main/...` path and does not auto-load `seed-honeyfs` output; `honeyfs_seed.py`'s script default writes inside the package dir (CLI default is `var/lib/cowrie-x/honeyfs`).
 6. **Benchmark scripts untested here:** `scripts/benchmark.py` / `benchmark_vs_cowrie.sh` need Docker + upstream Cowrie; `docs/BENCHMARKS.md` numbers should be re-checked on a machine with Docker before publishing claims.
@@ -145,8 +148,8 @@ pip install -e ".[dev]"
 # Tests (needs PYTHONPATH unless installed editable)
 $env:PYTHONPATH="src"; python -m pytest -q
 
-# Tests with the CI coverage gate
-$env:PYTHONPATH="src"; python -m pytest -q --cov=cowriex --cov-report=term-missing --cov-fail-under=60
+# Tests with the CI coverage gate (plain pytest already applies strict warnings/markers/timeout)
+$env:PYTHONPATH="src"; python -m pytest -q --cov=cowriex --cov-report=term-missing --cov-fail-under=78
 
 # Lint / security (console scripts may not be on PATH; python -m works)
 python -m ruff check src tests
@@ -164,7 +167,7 @@ cowrie-x replay var/log/cowrie-x/tty/<id>/tty.log --asciinema out.cast
 
 ## 9. Remaining Roadmap (For Next Agents)
 
-1. **Commit/push the §7 uncommitted changes** (auth capture, HTTP/DNS trap telemetry + rate limits, command realism, extra tests) and keep CI green; raise the coverage gate toward `>= 90%` (73% local, 60% CI gate).
+1. **Commit/push the strict-testing config** (`pyproject.toml`, `.github/workflows/ci.yml`, `tests/test_cowriex_modules.py`, AGENTS/README) and keep CI green; raise the coverage gate toward `>= 90%` (81% local, 78% CI gate).
 2. **Release / SIEM polish:** validate `integrations/wazuh`, `integrations/elk`, `integrations/splunk` against real logs; test `.github/workflows/release-docker.yml` on a tag; verify the multi-arch image (base extras only today).
 3. **Multi-protocol hardening:** Telnet line-length cap + timeout/rate-limit tests; HTTP/DNS limiter edge tests; finish `docs/CONFIGURATION.md`/`INSTALLATION.md` (WIP) for `protocols.*`.
 4. **LLM provider hardening:** only the OpenAI-compatible HTTP path is covered by tests; verify DeepSeek, Gemini, Groq/Anthropic via the `llm` extra and custom endpoints. Keep it API-key only (no bundled local model runtime).
