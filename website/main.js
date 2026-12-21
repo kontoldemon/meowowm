@@ -45,6 +45,36 @@
     });
   }
 
+  const lightbox = document.getElementById("gif-dialog");
+  const lightboxTrigger = document.querySelector("[data-lightbox]");
+
+  if (lightbox && lightboxTrigger && typeof lightbox.showModal === "function") {
+    const closeButton = lightbox.querySelector("[data-lightbox-close]");
+
+    lightboxTrigger.addEventListener("click", () => {
+      lightbox.showModal();
+      document.body.classList.add("modal-open");
+      if (closeButton) {
+        closeButton.focus();
+      }
+    });
+
+    if (closeButton) {
+      closeButton.addEventListener("click", () => lightbox.close());
+    }
+
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) {
+        lightbox.close();
+      }
+    });
+
+    lightbox.addEventListener("close", () => {
+      document.body.classList.remove("modal-open");
+      lightboxTrigger.focus();
+    });
+  }
+
   document.querySelectorAll("[data-copy]").forEach((button) => {
     let resetTimer;
     const use = button.querySelector("use");
