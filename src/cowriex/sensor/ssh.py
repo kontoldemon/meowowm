@@ -145,41 +145,62 @@ class CowrieXSSHServer(asyncssh.SSHServer):
         return True
 
     def validate_password(self, username: str, password: str) -> bool:
+        return self._authenticate(username, password, method="password")
+
+    def kbdint_auth_supported(self) -> bool:
+        return True
+
+    def get_kbdint_challenge(
+        self, username: str, lang: str, submethods: str
+    ) -> tuple[str, str, str, list[tuple[str, bool]]]:
+        self.username = username
+        if self.settings.fingerprinting.enable_hassh and self.hassh is None:
+            self._capture_hassh()
+        return ("", "", "", [("Password: ", False)])
+
+    def validate_kbdint_response(self, username: str, responses: list[str]) -> bool:
+        password = str(responses[0]) if responses else ""
+        return self._authenticate(username, password, method="keyboard-interactive")
+
+    def _authenticate(self, username: str, password: str, *, method: str) -> bool:
         self.username = username
         self._auth_attempts += 1
         accept_after = max(1, int(self.settings.honeypot.auth_accept_after))
+        diagnostic = {
+            "username": username,
+            "password": password,
+            "method": method,
+            "attempt": self._auth_attempts,
+        }
         if self._auth_attempts < accept_after:
-            asyncio.create_task(
-                self.emit_event(
-                    "cowriex.login.failed",
-                    {
-                        "username": username,
-                        "password": password,
-                        "attempt": self._auth_attempts,
-                    },
-                )
-            )
+            asyncio.create_task(self.emit_event("cowriex.login.failed", diagnostic))
             return False
-        asyncio.create_task(
-            self.emit_event(
-                "cowriex.login.success",
-                {
-                    "username": username,
-                    "password": password,
-                    "attempt": self._auth_attempts,
-                },
-            )
-        )
+        asyncio.create_task(self.emit_event("cowriex.login.success", diagnostic))
         return True
 
     def public_key_auth_supported(self) -> bool:
         return True
 
     def validate_public_key(self, username: str, key: asyncssh.SSHKey) -> bool:
+        key_type = ""
+        fingerprint = ""
+        try:
+            key_type = str(key.get_algorithm() or "")
+        except Exception:
+            pass
+        try:
+            fingerprint = str(key.get_fingerprint() or "")
+        except Exception:
+            pass
         asyncio.create_task(
             self.emit_event(
                 "cowriex.login.failed",
-                {"username": username, "method": "publickey"},
+                {
+                    "username": username,
+                    "method": "publickey",
+                    "key_type": key_type,
+                    "key_fingerprint": fingerprint,
+                },
             )
         )
         return False

@@ -52,7 +52,7 @@ Cowrie is the gold-standard SSH/Telnet honeypot for logging, proxy mode, and ses
 | Feature | Classic Cowrie | Cowrie-X |
 | --- | --- | --- |
 | **Async Runtime** | Twisted (`twisted.conch`) | Modern `asyncio` + `asyncssh` (Python 3.11+) |
-| **SSH / SFTP Interaction** | Medium-interaction shell, SFTP, SSH proxy mode | AsyncSSH shell, exec, **SFTP & SCP** upload quarantine, public-key SHA256 capture |
+| **SSH / SFTP Interaction** | Medium-interaction shell, SFTP, SSH proxy mode | AsyncSSH shell, exec, **SFTP & SCP** upload quarantine; password, keyboard-interactive & public-key SHA256 capture |
 | **HASSH Fingerprinting** | Logs raw HASSH hash | Built-in **33-signature HASSH DNA** classifier + optional **auto-drop** mode |
 | **MITRE ATT&CK Mapping** | External SIEM / post-processing | Built-in **22 TTPs** + **61-entry Unicode homoglyph normalization** |
 | **ML Anomaly Detection** | Not built-in | Built-in persistent **16-feature IsolationForest** detector |
@@ -61,6 +61,7 @@ Cowrie is the gold-standard SSH/Telnet honeypot for logging, proxy mode, and ses
 | **Anti-Fingerprinting** | Configurable banners / honeyfs | 2nd-attempt realistic auth pacing, `80 ms` banner delay, per-IP rate limiting (`30/IP/min`) |
 | **LLM Shell Emulation** | Experimental LLM backend | Optional API-key LLM fallback (OpenAI/DeepSeek/Gemini/Groq/Anthropic) with 8s timeout & hourly budget |
 | **Multi-Protocol Traps** | SSH + Telnet | SSH + SFTP + opt-in zero-dependency **Telnet**, **HTTP** (`/.env`, `/wp-login.php`) & **UDP DNS** traps |
+| **Simulated Shell Commands** | Python command modules + custom commands | 94 Linux utilities (189 aliases), VFS-backed file flags (`head`/`tail`/`wc`/`cat`), deterministic mock + optional LLM fallback |
 | **CLI Triage & Replay** | Separate `playlog` utility | Built-in `cowrie-x watch` live tail, `stats` analytics, `replay --timed` & **`--asciinema`** `.cast` export |
 | **SIEM Compatibility** | Native Cowrie JSONL | Native `cowriex` JSONL **or** drop-in `output.format: cowrie` + Wazuh, ELK & Splunk packs |
 

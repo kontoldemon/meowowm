@@ -17,8 +17,11 @@ from cowriex import geoip
 from cowriex.config import LLMSettings, OutputSettings, Settings
 from cowriex.hassh import HASSHDNA
 from cowriex.outputs import EventBus
+from cowriex.protocols.dns_trap import start_dns_trap
+from cowriex.protocols.http_trap import start_http_trap
 from cowriex.protocols.telnet_trap import start_telnet_trap
 from cowriex.scoring import RiskScorer
+from cowriex.sensor.limits import ConnectionLimiter
 from cowriex.server import run_forever, start_server
 from cowriex.vfs_agent import VFSAgent, VFSContext
 
@@ -409,3 +412,205 @@ def test_telnet_strip_iac_sequences() -> None:
     assert _strip_telnet(b"\xff\xff") == b"\xff"
     assert _strip_telnet(b"\xff") == b""
     assert _strip_telnet(b"id\n") == b"id\n"
+
+
+@pytest.mark.asyncio
+async def test_live_keyboard_interactive_auth(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    server, bus = await start_server(settings)
+    try:
+        port = server.sockets[0].getsockname()[1]
+        async with asyncssh.connect(
+            "127.0.0.1",
+            port=port,
+            username="admin",
+            password="kbd-secret",
+            known_hosts=None,
+            config=None,
+            gss_host=None,
+            preferred_auth="keyboard-interactive",
+        ) as conn:
+            result = await conn.run("whoami", check=False)
+            assert "admin" in (result.stdout or "")
+        await asyncio.sleep(0.2)
+    finally:
+        server.close()
+        await server.wait_closed()
+        await bus.close()
+
+    events = _read_events(tmp_path / "events.jsonl")
+    success = next(ev for ev in events if ev["eventid"] == "cowriex.login.success")
+    assert success["method"] == "keyboard-interactive"
+    assert success["username"] == "admin"
+    assert success["password"] == "kbd-secret"
+    command_input = next(ev for ev in events if ev["eventid"] == "cowriex.command.input")
+    assert command_input["input"] == "whoami"
+
+
+@pytest.mark.asyncio
+async def test_live_public_key_auth_capture(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    server, bus = await start_server(settings)
+    key = asyncssh.generate_private_key("ssh-ed25519")
+    try:
+        port = server.sockets[0].getsockname()[1]
+        with pytest.raises((asyncssh.PermissionDenied, asyncssh.DisconnectError)):
+            await asyncssh.connect(
+                "127.0.0.1",
+                port=port,
+                username="root",
+                client_keys=[key],
+                known_hosts=None,
+                config=None,
+                gss_host=None,
+                preferred_auth="publickey",
+            )
+        await asyncio.sleep(0.2)
+    finally:
+        server.close()
+        await server.wait_closed()
+        await bus.close()
+
+    events = _read_events(tmp_path / "events.jsonl")
+    failed = [ev for ev in events if ev["eventid"] == "cowriex.login.failed"]
+    assert failed
+    event = failed[0]
+    assert event["method"] == "publickey"
+    assert event["key_type"] == "ssh-ed25519"
+    assert event["key_fingerprint"].startswith("SHA256:")
+
+
+@pytest.mark.asyncio
+async def test_http_trap_captures_agent_body_and_rate_limits(tmp_path: Path) -> None:
+    jsonl = tmp_path / "http.jsonl"
+    bus = EventBus(OutputSettings(jsonl_path=str(jsonl), console_enabled=False))
+    scorer = RiskScorer()
+    limiter = ConnectionLimiter(max_per_ip=1, max_total=10)
+    server = await start_http_trap("127.0.0.1", 0, bus, scorer, limiter=limiter)
+    try:
+        port = server.sockets[0].getsockname()[1]
+        payload = b"log=admin&pwd=hunter2"
+        request = (
+            b"POST /wp-login.php HTTP/1.1\r\n"
+            b"Host: victim.test\r\n"
+            b"User-Agent: evil-bot/1.0\r\n"
+            b"Content-Type: application/x-www-form-urlencoded\r\n"
+            + f"Content-Length: {len(payload)}\r\n\r\n".encode()
+            + payload
+        )
+        reader, writer = await asyncio.open_connection("127.0.0.1", port)
+        writer.write(request)
+        await writer.drain()
+        response = await asyncio.wait_for(reader.read(4096), timeout=2)
+        assert b"200 OK" in response
+        writer.close()
+        await writer.wait_closed()
+
+        reader2, writer2 = await asyncio.open_connection("127.0.0.1", port)
+        writer2.write(b"GET /.env HTTP/1.1\r\nHost: x\r\n\r\n")
+        await writer2.drain()
+        response2 = await asyncio.wait_for(reader2.read(4096), timeout=2)
+        assert b"429 Too Many Requests" in response2
+        writer2.close()
+        await writer2.wait_closed()
+        await asyncio.sleep(0.2)
+    finally:
+        server.close()
+        await server.wait_closed()
+        await bus.close()
+
+    events = _read_events(jsonl)
+    assert len(events) == 1
+    event = events[0]
+    assert event["eventid"] == "cowriex.http.request"
+    assert event["method"] == "POST"
+    assert event["path"] == "/wp-login.php"
+    assert event["user_agent"] == "evil-bot/1.0"
+    assert event["body"] == "log=admin&pwd=hunter2"
+
+
+@pytest.mark.asyncio
+async def test_dns_trap_logs_qtype_and_answers_only_a(tmp_path: Path) -> None:
+    jsonl = tmp_path / "dns.jsonl"
+    bus = EventBus(OutputSettings(jsonl_path=str(jsonl), console_enabled=False))
+    scorer = RiskScorer()
+    transport = await start_dns_trap("127.0.0.1", 0, bus, scorer, reply_ip="10.0.0.4")
+    try:
+        port = transport.get_extra_info("sockname")[1]
+
+        def _exchange(query: bytes) -> bytes:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.settimeout(2.0)
+            try:
+                sock.sendto(query, ("127.0.0.1", port))
+                data, _ = sock.recvfrom(512)
+                return data
+            finally:
+                sock.close()
+
+        a_query = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01"
+        aaaa_query = b"\x12\x35\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x1c\x00\x01"
+        a_reply = await asyncio.to_thread(_exchange, a_query)
+        aaaa_reply = await asyncio.to_thread(_exchange, aaaa_query)
+        assert socket.inet_aton("10.0.0.4") in a_reply
+        assert aaaa_reply[:2] == b"\x12\x35"
+        assert socket.inet_aton("10.0.0.4") not in aaaa_reply
+        await asyncio.sleep(0.2)
+    finally:
+        transport.close()
+        await bus.close()
+
+    events = _read_events(jsonl)
+    by_type = {ev["qtype"]: ev for ev in events}
+    assert by_type[1]["qtype_name"] == "A"
+    assert by_type[28]["qtype_name"] == "AAAA"
+    assert by_type[28]["reply_ip"] == ""
+
+
+@pytest.mark.asyncio
+async def test_run_forever_starts_dns_trap(tmp_path: Path) -> None:
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    probe.bind(("127.0.0.1", 0))
+    dns_port = probe.getsockname()[1]
+    probe.close()
+
+    settings = _settings(tmp_path)
+    settings.protocols.dns.enabled = True
+    settings.protocols.dns.listen_host = "127.0.0.1"
+    settings.protocols.dns.port = dns_port
+
+    query = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01"
+
+    def _ask() -> bytes | None:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(0.2)
+        try:
+            sock.sendto(query, ("127.0.0.1", dns_port))
+            data, _ = sock.recvfrom(512)
+            return data
+        except OSError:
+            return None
+        finally:
+            sock.close()
+
+    task = asyncio.create_task(run_forever(settings))
+    try:
+        reply = None
+        for _ in range(50):
+            if task.done():
+                break
+            reply = await asyncio.to_thread(_ask)
+            if reply is not None:
+                break
+            await asyncio.sleep(0.05)
+        assert reply is not None and reply[:2] == b"\x12\x34"
+        await asyncio.sleep(0.2)
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+    events = _read_events(tmp_path / "events.jsonl")
+    assert any(ev["eventid"] == "cowriex.dns.query" for ev in events)

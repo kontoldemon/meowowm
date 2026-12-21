@@ -265,8 +265,7 @@ class Cut(Command):
 class Wc(Command):
     def call(self):
         stdin = getattr(self.protocol, "stdin", "")
-        if not stdin:
-            return
+        target = ""
         show_lines = False
         show_words = False
         show_bytes = False
@@ -285,16 +284,31 @@ class Wc(Command):
                         show_words = True
                     elif flag == "c":
                         show_bytes = True
+            elif not target:
+                target = arg
+        text = stdin
+        byte_count = len(stdin.encode("utf-8"))
+        if not text and target:
+            try:
+                raw = self.fs.file_contents(self.fs.resolve_path(target, self.protocol.cwd))
+            except (KeyError, IsADirectoryError, AttributeError):
+                self.write(f"wc: {target}: No such file or directory\n")
+                return
+            text = raw.decode("utf-8", errors="replace")
+            byte_count = len(raw)
+        if not text and not target:
+            return
         if not (show_lines or show_words or show_bytes):
             show_lines = show_words = show_bytes = True
         values: list[str] = []
         if show_lines:
-            values.append(str(stdin.count("\n")))
+            values.append(str(text.count("\n")))
         if show_words:
-            values.append(str(len(stdin.split())))
+            values.append(str(len(text.split())))
         if show_bytes:
-            values.append(str(len(stdin.encode("utf-8"))))
-        self.write(" ".join(values) + "\n")
+            values.append(str(byte_count))
+        suffix = f" {target}" if target else ""
+        self.write(" ".join(values) + suffix + "\n")
 
 
 @register("/usr/bin/tr")
@@ -853,48 +867,59 @@ class DmesgCmd(Command):
             "[    1.234567] EXT4-fs (sda1): mounted filesystem with ordered data mode\n"
             "[    2.456789] random: crng init done\n"
         )
-
 @register("/usr/bin/head")
 class HeadCmd(Command):
     def call(self):
-        stdin = getattr(self.protocol, "stdin", "")
-        if not stdin:
-            if self.args:
-                self.write("head: cannot open for reading: No such file or directory\n")
-            return
         count = 10
+        target = ""
         args = list(self.args)
         index = 0
         while index < len(args):
             arg = args[index]
             if arg in ("-n", "--lines") and index + 1 < len(args):
-                value = args[index + 1]
+                try:
+                    count = max(0, int(args[index + 1]))
+                except ValueError:
+                    pass
                 index += 2
             elif arg.startswith("-n") and len(arg) > 2:
-                value = arg[2:]
+                try:
+                    count = max(0, int(arg[2:]))
+                except ValueError:
+                    pass
                 index += 1
             elif arg.startswith("--lines="):
-                value = arg.split("=", 1)[1]
+                try:
+                    count = max(0, int(arg.split("=", 1)[1]))
+                except ValueError:
+                    pass
+                index += 1
+            elif arg.startswith("-"):
                 index += 1
             else:
+                target = arg
                 index += 1
-                continue
+        text = getattr(self.protocol, "stdin", "")
+        if not text and target:
             try:
-                count = max(0, int(value))
-            except ValueError:
-                pass
-        self.write("\n".join(stdin.splitlines()[:count]) + ("\n" if count else ""))
+                raw = self.fs.file_contents(self.fs.resolve_path(target, self.protocol.cwd))
+            except (KeyError, IsADirectoryError, AttributeError):
+                self.write(f"head: cannot open '{target}' for reading: No such file or directory\n")
+                return
+            text = raw.decode("utf-8", errors="replace")
+        if not text:
+            if self.args and not target:
+                self.write("head: cannot open for reading: No such file or directory\n")
+            return
+        self.write("\n".join(text.splitlines()[:count]) + ("\n" if count else ""))
+
 
 @register("/usr/bin/tail")
 class TailCmd(Command):
     def call(self):
-        stdin = getattr(self.protocol, "stdin", "")
-        if not stdin:
-            if self.args:
-                self.write("tail: cannot open for reading: No such file or directory\n")
-            return
         count = 10
         start = 0
+        target = ""
         args = list(self.args)
         index = 0
         while index < len(args):
@@ -908,7 +933,11 @@ class TailCmd(Command):
             elif arg.startswith("--lines="):
                 value = arg.split("=", 1)[1]
                 index += 1
+            elif arg.startswith("-"):
+                index += 1
+                continue
             else:
+                target = arg
                 index += 1
                 continue
             try:
@@ -917,11 +946,23 @@ class TailCmd(Command):
                     count = 0
                 else:
                     number = int(value)
-                    count = max(0, abs(number)) if number < 0 else number
+                    count = abs(number)
                     start = 0
             except ValueError:
                 pass
-        lines = stdin.splitlines()
+        text = getattr(self.protocol, "stdin", "")
+        if not text and target:
+            try:
+                raw = self.fs.file_contents(self.fs.resolve_path(target, self.protocol.cwd))
+            except (KeyError, IsADirectoryError, AttributeError):
+                self.write(f"tail: cannot open '{target}' for reading: No such file or directory\n")
+                return
+            text = raw.decode("utf-8", errors="replace")
+        if not text:
+            if self.args and not target:
+                self.write("tail: cannot open for reading: No such file or directory\n")
+            return
+        lines = text.splitlines()
         selected = lines[start - 1:] if start else (lines[-count:] if count else [])
         self.write("\n".join(selected) + ("\n" if selected else ""))
 
